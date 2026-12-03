@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2004-The-Princess-Diaries-2-Royal-Engagement",
+  "name": "The Princess Diaries 2: Royal Engagement (2004) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1345544229_A188703151",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.ThePrincessDiaries2RoyalEngagement.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/cf/3d/4e/cf3d4e2b-89d8-1fda-fdaf-68bb1335436c/P1345544229_A188703151_es-419_subtitles_V2-(?:0|1(?:|0(?:|[0-9])|[1-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/834fb9c99bcdc14c6c729e2bea4faf34e80bec07/movies/iTunes-Movie-2004-The-Princess-Diaries-2-Royal-Engagement/the-princess-diaries-2-royal-engagement_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 b283f776c0dd482e844c45b508d93060）。"
+}
