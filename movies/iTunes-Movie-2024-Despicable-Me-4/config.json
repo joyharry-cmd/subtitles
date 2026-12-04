@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2024-Despicable-Me-4",
+  "name": "Despicable Me 4 (2024) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1225662775_A1752238388",
+  "language": "fr-CA",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.DespicableMe4.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/9c/6a/3b/9c6a3b38-d58d-bdf1-e08e-c35b87d85879/P1225662775_A1752238388_fr-CA_subtitles_V2-(?:[09]|[1-8](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/e4177650ad85e5429c618dc17e4ac33ddcafea80/movies/iTunes-Movie-2024-Despicable-Me-4/despicable-me-4_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 a87308613b7d47c6845375cd38334949）。"
+}
