@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2015-Minions",
+  "name": "Minions (2015) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P659407108_A991372004",
+  "language": "fr-CA",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.Minions.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo126/v4/a1/b0/59/a1b059ad-58e7-3dab-1ff6-1af5854f0054/P659407108_A991372004_fr-CA_subtitles-(?:[0789]|[1-5](?:|[0-9])|6(?:|[0-5]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/17982fc8505a801e07d44329dbb7068a4fdcfca5/movies/iTunes-Movie-2015-Minions/minions_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 2c14bd389e7546eaa61394d025c4db75）。"
+}
