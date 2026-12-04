@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2019-The-Secret-Life-of-Pets-2",
+  "name": "The Secret Life of Pets 2 (2019) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P659469842_A1464620409",
+  "language": "fr-CA",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.TheSecretLifeOfPets2.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo116/v4/a7/30/a3/a730a334-e484-b7e6-54aa-b6a583447438/P659469842_A1464620409_fr-CA_subtitles-(?:[089]|[1-6](?:|[0-9])|7(?:|[0-2]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/afb5b011cae4e3bf300d5433f2ad92ddd8aa31a2/movies/iTunes-Movie-2019-The-Secret-Life-of-Pets-2/the-secret-life-of-pets-2_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 7a002e549706405fbc37bc2ae281c46f）。"
+}
