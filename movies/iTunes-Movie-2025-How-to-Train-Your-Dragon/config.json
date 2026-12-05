@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2025-How-to-Train-Your-Dragon",
+  "name": "How to Train Your Dragon (2025) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1155123720_A1817243265",
+  "language": "fr-CA",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.HowToTrainYourDragon.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/bd/34/11/bd34118a-8236-b325-d221-ff8f58b652d3/P1155123720_A1817243265_fr-CA_subtitles_V2-(?:0|1(?:|0(?:|[0-9])|1(?:|[0-3])|[2-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/544323b5af9371777396506626ffb229cbd34301/movies/iTunes-Movie-2025-How-to-Train-Your-Dragon/how-to-train-your-dragon_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 acc92824eb7d4cdf942ab381b1078d2e）。"
+}
