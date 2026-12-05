@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2015-Inside-Out",
+  "name": "Inside Out (2015) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1374572066_A999607190",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.InsideOut.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/c7/88/5d/c7885deb-6894-e3ac-eee4-67b39721b786/P1374572066_A999607190_es-419_subtitles_V2-(?:[09]|[1-7](?:|[0-9])|8(?:|[0-7]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/91d830dd0fed5fb6608ad2433506d3def1ce43fe/movies/iTunes-Movie-2015-Inside-Out/inside-out_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 8cc160d746ff4d79bc07e9bf44f7b297）。"
+}
