@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2003-Holes",
+  "name": "Holes (2003) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P576644524_A353962173",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.Holes.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo126/v4/71/6a/82/716a82db-6589-4c94-41ab-1df882b77aff/P576644524_A353962173_es-419_subtitles-(?:0|1(?:|0(?:|[0-2])|[1-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/e943a82dd8b57910c6747e631d2998cebe8eb46f/movies/iTunes-Movie-2003-Holes/holes_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 caee40e6a5b649dda1c5906b86627a4d）。"
+}
