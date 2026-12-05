@@ -10,7 +10,7 @@
     "vod-ap-amt.tv.apple.com",
     "vod-fa-amt.tv.apple.com"
   ],
-  "rule": "iTunes.Movie.MonstersInc.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/2c/67/c8/2c67c8f5-2226-dbac-a346-e1da2423e088/P1345818822_A265727985_fr-CA_subtitles_V2-(?:[09]|[1-7](?:|[0-9])|8(?:|[01]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/174f50654ba0ea4712f400990033b9dba7d4ca1a/movies/iTunes-Movie-2001-Monsters-Inc/monsters-inc_zh.js",
+  "rule": "iTunes.Movie.MonstersInc.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/2c/67/c8/2c67c8f5-2226-dbac-a346-e1da2423e088/P1345818822_A265727985_fr-CA_subtitles_V2-(?:[09]|[1-7](?:|[0-9])|8(?:|[01]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/af5a142042fe4fb635998d444eb408829ad2eea7/movies/iTunes-Movie-2001-Monsters-Inc/monsters-inc_zh.js",
   "publish_authorized": true,
-  "rights_evidence": "许可由发布者自行核实（发布记录 484e51955eca47e1a9ca0d99d6614e44）。"
+  "rights_evidence": "许可由发布者自行核实（发布记录 08bf3a39225a430c96ff6575b36569e5）。"
 }
