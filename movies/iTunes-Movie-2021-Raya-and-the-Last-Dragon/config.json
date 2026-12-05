@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2021-Raya-and-the-Last-Dragon",
+  "name": "Raya and the Last Dragon (2021) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1368402723_A1557711427",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.RayaAndTheLastDragon.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/d9/54/19/d95419e0-fca6-fa81-9a8c-b5fb8ee31930/P1368402723_A1557711427_es-419_subtitles_V2-(?:0|[1-8](?:|[0-9])|9(?:|0))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/20a1562ccc442b57ed6307774669ff5929cb8ced/movies/iTunes-Movie-2021-Raya-and-the-Last-Dragon/raya-and-the-last-dragon_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 8b795a94801c4f72ab7e794bc83c37ab）。"
+}
