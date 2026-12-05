@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2009-The-Princess-and-the-Frog",
+  "name": "The Princess and the Frog (2009) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P891896350_A346327212",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.ThePrincessAndTheFrog.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/da/2d/b4/da2db479-4660-3f0b-6e76-3f7e44efcc52/P891896350_A346327212_es-419_subtitles_V2-(?:[09]|[1-8](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/909f4ecb2c8ec3e5c5a428e1fe12d189f7548352/movies/iTunes-Movie-2009-The-Princess-and-the-Frog/the-princess-and-the-frog_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 8913d7c6b8994df79a3e5064e47e2045）。"
+}
