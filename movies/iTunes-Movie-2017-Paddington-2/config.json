@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2017-Paddington-2",
+  "name": "Paddington 2 (2017) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P575497076_A1330715390",
+  "language": "fr-FR",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.Paddington2.zh-Hans.French.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo116/v4/33/5f/64/335f64ca-d621-60e1-4862-80d552932489/P575497076_A1330715390_fr-FR_subtitles-(?:0|[1-8](?:|[0-9])|9(?:|0))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/8d88536fd318fbedb8cbf73962e72aca05be03c6/movies/iTunes-Movie-2017-Paddington-2/paddington-2_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 207af820e2c34886acaff9de9fe6ee28）。"
+}
