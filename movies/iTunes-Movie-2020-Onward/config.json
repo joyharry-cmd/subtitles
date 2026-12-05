@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2020-Onward",
+  "name": "Onward (2020) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1348961345_A1500103945",
+  "language": "es-419",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.Onward.zh-Hans.Spanish-LatinAmerica.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/73/2d/30/732d3019-02ae-00a1-fb7c-076f9d6a8b95/P1348961345_A1500103945_es-419_subtitles_V2-(?:0|[1-8](?:|[0-9])|9(?:|[0-2]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d10f552ee4e1814e6463d16ebd7d64a1eaca250e/movies/iTunes-Movie-2020-Onward/onward_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 d6916010bdbe4022952c02575ba8cdd1）。"
+}
