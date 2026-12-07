@@ -10,7 +10,7 @@
     "vod-ap-amt.tv.apple.com",
     "vod-fa-amt.tv.apple.com"
   ],
-  "rule": "iTunes.Movie.TheMartian.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/1c/e1/c6/1ce1c6f1-199c-534a-faef-58e19148c986/P873333539_A1039586890_fr-CA_subtitles-(?:0|1(?:|0(?:|[0-9])|1(?:|[0-7])|[2-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/ab3c5300ecbb86589c6bdce72c4bd4de18b465a3/movies/iTunes-Movie-2015-The-Martian/the-martian_zh.js",
+  "rule": "iTunes.Movie.TheMartian.zh-Hans.French-Canada.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/1c/e1/c6/1ce1c6f1-199c-534a-faef-58e19148c986/P873333539_A1039586890_fr-CA_subtitles-(?:0|1(?:|0(?:|[0-9])|1(?:|[0-7])|[2-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/a947da6ca49de76128eec6cb29b88221a08503ff/movies/iTunes-Movie-2015-The-Martian/the-martian_zh.js",
   "publish_authorized": true,
-  "rights_evidence": "许可由发布者自行核实（发布记录 d4d810d343474a5cb9bc87f8a2917816）。"
+  "rights_evidence": "许可由发布者自行核实（发布记录 e86cabf07477451e991fed0d971f3af0）。"
 }
