@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2017-John-Wick-Chapter-2",
+  "name": "John Wick: Chapter 2 (2017) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1012390288_A1199661949",
+  "language": "it",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.JohnWickChapter2.zh-Hans.it.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/3f/2d/e9/3f2de9c3-9feb-8b5f-c46d-4b9c4efb1cf6/P1012390288_A1199661949_it_subtitles_V2-(?:[09]|[1-7](?:|[0-9])|8(?:|[0-6]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/e26cd57ce573c265695da815393889d77e65d202/movies/iTunes-Movie-2017-John-Wick-Chapter-2/john-wick-chapter-2_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 f36ee765466a48a69944cb0d53cbfd81）。"
+}
