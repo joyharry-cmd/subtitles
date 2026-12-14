@@ -1,0 +1,7 @@
+#!name=Coco Up Next 只读对照 r1
+#!desc=仅观察 iPhone 首页和待播清单中的 Coco 候选，不改写请求和响应
+[Script]
+Coco.UpNext.R1.Request = type=http-request,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v3\/(?:shelves\/uts\.col\.UpNext|canvases\/Roots\/watchNow)(?:\?[^#\s]*)?$,requires-body=0,timeout=5,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/1f946b070766ea7828d73ca01dc5010d1aa3af16/experiments/coco-upnext-readonly.js
+Coco.UpNext.R1.Response = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v3\/(?:shelves\/uts\.col\.UpNext|canvases\/Roots\/watchNow)(?:\?[^#\s]*)?$,requires-body=1,max-size=4194304,timeout=10,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/1f946b070766ea7828d73ca01dc5010d1aa3af16/experiments/coco-upnext-readonly.js
+[MITM]
+hostname = %APPEND% uts-api.itunes.apple.com
