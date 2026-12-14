@@ -10,7 +10,7 @@
     "vod-ap-amt.tv.apple.com",
     "vod-fa-amt.tv.apple.com"
   ],
-  "rule": "iTunes.Movie.FightClub.zh-Hans.French.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/21/59/47/2159476d-2ded-de41-129c-9a4c877dcf32/P1374753098_A290531770_fr-FR_subtitles_V2-(?:0|1(?:|[0-2](?:|[0-9])|3(?:|[0-4])|[4-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/197ea67e14cb84ef732cdef1516db9277f6d80d8/movies/iTunes-Movie-1999-Fight-Club/fight-club_zh.js",
+  "rule": "iTunes.Movie.FightClub.zh-Hans.French.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo221/v4/21/59/47/2159476d-2ded-de41-129c-9a4c877dcf32/P1374753098_A290531770_fr-FR_subtitles_V2-(?:0|1(?:|[0-2](?:|[0-9])|3(?:|[0-4])|[4-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/8c96af2d145fca84a1e619c3ca101593b808896b/movies/iTunes-Movie-1999-Fight-Club/fight-club_zh.js",
   "publish_authorized": true,
-  "rights_evidence": "许可由发布者自行核实（发布记录 48d65870de9b4d5d8102363178703779）。"
+  "rights_evidence": "许可由发布者自行核实（发布记录 6f5d62250bb24de7b951a0c015fdc646）。"
 }
