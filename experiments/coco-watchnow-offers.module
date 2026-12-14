@@ -1,0 +1,7 @@
+#!name=Coco 首页报价只读比较 r2
+#!desc=仅检查首页待播清单的 Coco 地址结构和重合数量，无需播放，不改写内容
+[Script]
+Coco.Offers.R2.Request = type=http-request,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v3\/canvases\/Roots\/watchNow(?:\?[^#\s]*)?$,requires-body=0,timeout=5,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/918ce2ee3ad9fbaed3b84dfd5034fd8e502448ba/experiments/coco-watchnow-offers.js
+Coco.Offers.R2.Response = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v3\/canvases\/Roots\/watchNow(?:\?[^#\s]*)?$,requires-body=1,max-size=4194304,timeout=10,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/918ce2ee3ad9fbaed3b84dfd5034fd8e502448ba/experiments/coco-watchnow-offers.js
+[MITM]
+hostname = %APPEND% uts-api.itunes.apple.com
