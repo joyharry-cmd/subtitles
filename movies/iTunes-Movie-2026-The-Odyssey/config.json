@@ -1,0 +1,16 @@
+{
+  "id": "iTunes-Movie-2026-The-Odyssey",
+  "name": "The Odyssey (2026) iTunes",
+  "legacy": true,
+  "enabled": true,
+  "resource": "P1550588491_A6822007631",
+  "language": "fr-FR",
+  "hosts": [
+    "vod-ak-amt.tv.apple.com",
+    "vod-ap-amt.tv.apple.com",
+    "vod-fa-amt.tv.apple.com"
+  ],
+  "rule": "iTunes.Movie.TheOdyssey.zh-Hans.French.response = type=http-response,engine=webview,pattern=^https://vod-(?:ap|fa|ak)-amt\\.tv\\.apple\\.com/itunes-assets/HLSVideo211/v4/31/db/a0/31dba0d6-f377-0c25-63ce-cab3ee326b83/P1550588491_A6822007631_fr-FR_subtitles_V2-(?:0|1(?:|[0-5](?:|[0-9])|6(?:|[01])|[7-9])|[2-9](?:|[0-9]))\\.webvtt(?:\\?[^#\\r\\n]*)?$,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/51d3d70b0b7feb02bd6b9bc71ac551287d8a44bd/movies/iTunes-Movie-2026-The-Odyssey/the-odyssey_zh.js",
+  "publish_authorized": true,
+  "rights_evidence": "许可由发布者自行核实（发布记录 9d0e6bf59e5440d5b22e08aef241faaa）。"
+}
