@@ -35,7 +35,7 @@ const at = pair.indexOf('=');
 if (at < 1) return null;
 const name = decodeURIComponent(pair.slice(0, at));
 const value = decodeURIComponent(pair.slice(at + 1));
-if (!name || /[\x00-\x1f\x7f]/.test(name + value) || name in result) return null;
+if (!name || /[\s&=#]/.test(name) || /[\x00-\x1f\x7f]/.test(name + value) || name in result) return null;
 result[name] = value;
 }
 return result;
@@ -65,22 +65,23 @@ function handleUTS(){
  return done(body===text?{}:{body});
 }
 function edition(body){
- return body.split(/\r?\n/).some(line=>{
-  if(!/^#EXT-X-MEDIA:TYPE=SUBTITLES,/.test(line)||line.includes('FORCED=YES')||attr(line,langAttr)!==MOVIE.language)return false;
-  try{
-   const u=new URL(attr(line, /[:,]URI="([^"]+)"/));
-   const base='/itunes-assets/'+(MOVIE.directory?MOVIE.directory+'/':'');
-   const file=u.pathname.split('/').pop();
-   return /^https:\/\/vod-(ap|fa|ak)-amt\.tv\.apple\.com$/.test(u.origin)&&!u.username&&!u.password&&
-    u.pathname.startsWith(base)&&(!MOVIE.directory||u.pathname===base+file)&&
-    file.replace(/_B\d+\.m3u8$/,'-')===MOVIE.segment&&file.endsWith('.m3u8');
-  }catch(_){return false;}
- });
+ const seen=new Set();
+ for(const line of body.split(/\r?\n/)){
+  if(!/^#EXT-X-MEDIA:TYPE=SUBTITLES,/.test(line)||line.includes('FORCED=YES')||attr(line,langAttr)!==MOVIE.language)continue;
+  const u=new URL(attr(line, /[:,]URI="([^"]+)"/));
+  const base='/itunes-assets/'+(MOVIE.directory?MOVIE.directory+'/':'');
+  const file=u.pathname.split('/').pop();
+  if(!/^https:\/\/vod-(ap|fa|ak)-amt\.tv\.apple\.com$/.test(u.origin)||u.username||u.password||
+     !u.pathname.startsWith(base)||(MOVIE.directory&&u.pathname!==base+file)||
+     file.replace(/_B\d+\.m3u8$/,'-')!==MOVIE.segment||!file.endsWith('.m3u8'))return false;
+  seen.add(attr(line,pathwayAttr)+'/'+attr(line,groupAttr));
+ }
+ return seen;
 }
 function spanMaster(body, source) {
   const absolute=value=>/^[a-z][a-z0-9+.-]*:/i.test(value)?value:new URL(value,source).href;
   return body.split(/\r?\n/).map(line=>!line?line:line[0]!=='#'?absolute(line):
-    line.replace(/([A-Z0-9-]*URI)="([^"]*)"/g,(_,key,value)=>key+'="'+absolute(value)+'"')).join('\n');
+    line.replace(/([A-Z0-9-]*URI)="([^"]*)"/g,(_,key,value)=>key+'="'+absolute(value)+'"')).join(body.includes('\r\n')?'\r\n':'\n');
 }
 
 const pathwayAttr = /[:,]PATHWAY-ID="([^"]*)"/;
@@ -107,7 +108,7 @@ return '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="' + group + '",LANGUAGE="' + t.lan
 '",STABLE-RENDITION-ID="' + MOVIE.slug + '-zh-hans-' + wire +
 '",PATHWAY-ID="' + pathway + '",URI="' + CAPTIONS + 'index.m3u8?rev=' + wire + '"';
 }
-function injectMaster(body, source, wire) {
+function injectMaster(body, source, wire, verified) {
 if (typeof body !== 'string' || body.length > 4194304 || !/^#EXTM3U\r?\n/.test(body) ||
 /^#EXTINF:/m.test(body) || body.includes('\x00')) throw Error();
 const eol = body.includes('\r\n') ? '\r\n' : '\n';
@@ -125,6 +126,18 @@ continue;
 if (line.includes('URI="')) {
 lines[i] = line.replace(/([A-Z0-9-]*URI)="([^"]*)"/g, (all, key, value) =>
 value.startsWith('https://') ? all : key + '="' + absolute(value, source) + '"');
+}
+if (/^#EXT-X-(?:STREAM-INF|MEDIA|SESSION-DATA):/.test(line)) {
+ const fields=new Set();
+ const attrs=line.slice(line.indexOf(':')+1);
+ const rx=/([A-Z0-9-]+)=("[^"]*"|[^,"\s]+)(?:,|$)/y;
+ let offset=0;
+ while(offset<attrs.length){
+  rx.lastIndex=offset;
+  const match=rx.exec(attrs);
+  if(!match||fields.has(match[1]))throw Error();
+  fields.add(match[1]);offset=rx.lastIndex;
+ }
 }
 if (line.startsWith('#EXT-X-STREAM-INF:')) {
 if (at < 0) at = i;
@@ -153,9 +166,9 @@ if (existing) return {body: lines.join(eol), added: 0, variants};
 const used = new Set();
 const additions = paths.map(path => {
 const named = groups[path];
-if (!named && !missing.some(m => m.path === path)) throw Error();
+if (!named || !verified.has(path+'/'+named)) throw Error();
 if (named && subPaths[named] !== '*' && subPaths[named] !== path) throw Error();
-const group = named || 'subtitles_vod-' + path + '-amt.tv.apple.com';
+const group = named;
 if (used.has(group) || /[\x00-\x1f"]/.test(group)) throw Error();
 used.add(group);
 groups[path] = group;
@@ -169,9 +182,12 @@ function handleMaster(query) {
 const q = queryParams(query);
 
 if(!q||q.rev!==REV||!purchaseParams(q.src))return fail('invalid',400);
+const flags=['supportsInterstitials','useInterstitialForFirstPlaySequenceItem'];
+if(Object.keys(q).some(k=>k!=='src'&&k!=='rev'&&(!flags.includes(k)||!/^(?:true|false|0|1)$/.test(q[k]))))
+ return fail('invalid',400);
 const route={source:q.src,params:purchaseParams(q.src)};
 let source = route.source;
-for (const key of ['supportsInterstitials','useInterstitialForFirstPlaySequenceItem']) {
+for (const key of flags) {
 if (!(key in route.params) && key in q && /^(?:true|false|0|1)$/.test(q[key])) {
 source += '&' + key + '=' + q[key];
 }
@@ -194,8 +210,7 @@ try {
 if(typeof body!=='string'||body.length>4194304||!/^#EXTM3U\r?\n/.test(body))return fail('invalid');
 let output;
 try{
- if(!edition(body))throw Error();
- output=injectMaster(body,source,REV).body;
+ output=injectMaster(body,source,REV,edition(body)).body;
 }catch(_){output=spanMaster(body,source);}
 return send(200,output,'application/vnd.apple.mpegurl');
 } catch (_) {
