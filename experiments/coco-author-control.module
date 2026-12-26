@@ -1,0 +1,9 @@
+#!name=Coco 购买版 · 原作者整轨对照
+#!desc=仅供单独对照，不与 D1、D2、D2.1、旧西语替换或其他 Apple TV 脚本叠加。
+[Script]
+AppleTV.Playback.HostWorkaround.response = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/(?:v1|v2|v3)\/,requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/5d3b9d9367f6f2771fa8e3fd7495de9a4bd5e228/experiments/coco-author-uts-redirect.js
+AppleTV.Movie.2017-coco.SafeBridgeFull.Master.request = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_master\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/5d3b9d9367f6f2771fa8e3fd7495de9a4bd5e228/experiments/coco-author-manifest.js
+AppleTV.Movie.2017-coco.SafeBridgeFull.Playlist.request = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/5d3b9d9367f6f2771fa8e3fd7495de9a4bd5e228/experiments/coco-author-playlist.js
+AppleTV.Movie.2017-coco.SafeBridgeFull.VTT.request = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/full\.webvtt(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/5d3b9d9367f6f2771fa8e3fd7495de9a4bd5e228/experiments/coco-author-subtitle.js
+[MITM]
+hostname = %APPEND% hls-amt.itunes.apple.com, uts-api.itunes.apple.com
