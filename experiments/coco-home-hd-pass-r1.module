@@ -1,0 +1,7 @@
+#!name=Coco 首页 HD 原样桥接 r1（手动开启）
+#!desc=默认关闭。仅在 Safari 自检后开启一次。仅供 iPhone 购买版透传验证，不增加字幕。
+[Script]
+Coco.HomeHD.R1.Local = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__coco_home_hd_r1\/(?:control$|(?:arm|reset)\/[a-f0-9]{32}$|master\/.*$),requires-body=0,timeout=25,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d7d184c669dc2b4b779c22e6c0733bb5d08b3f09/experiments/coco-home-hd-pass-r1.js
+Coco.HomeHD.R1.Home = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v3\/canvases\/Roots\/watchNow(?:\?[^#\s]*)?$,requires-body=1,max-size=4194304,timeout=12,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d7d184c669dc2b4b779c22e6c0733bb5d08b3f09/experiments/coco-home-hd-pass-r1.js
+[MITM]
+hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com
