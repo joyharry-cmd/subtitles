@@ -1,0 +1,10 @@
+#!name=Coco 购买版 · 独立简中 D2
+#!desc=单独使用，勿与 D1 或西语替换同时启用。
+[Script]
+Coco.Store.D2.UTS = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\/,requires-body=1,max-size=4194304,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d20f21c51f69533eddc0546e5576db496872165a/experiments/coco-store-dual-r2.js
+Coco.Store.D2.Master = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_master\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d20f21c51f69533eddc0546e5576db496872165a/experiments/coco-store-dual-r2.js
+Coco.Store.D2.Playlist = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d20f21c51f69533eddc0546e5576db496872165a/experiments/coco-store-dual-r2.js
+Coco.Store.D2.Caption = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/coco-[0-9]+\.webvtt(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/65dd40bde0a49224911fd068188239b861d49259/experiments/coco-store-dual-zh-r1.js
+Coco.Store.D2.Cleanup = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_master\/2017-coco\/clear(?:\/[a-f0-9]{32})?$,requires-body=0,timeout=10,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/d20f21c51f69533eddc0546e5576db496872165a/experiments/coco-store-dual-r2.js
+[MITM]
+hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com
