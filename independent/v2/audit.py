@@ -33,7 +33,7 @@ def scan(path):
     resource=c['resource']
     version='_V2' if 'subtitles_V2-' in c['rule'] else ''
     segment=resource+'_'+c['language']+'_subtitles'+version+'-'
-    rule=c['rule'].replace('\\/','/')
+    rule=c['rule'].replace('\\/','/').replace('\\-','-')
     assert segment in rule
     data=extract(folder)
     directory=''

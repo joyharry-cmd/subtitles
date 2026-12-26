@@ -67,19 +67,22 @@ $done({response:{status:body?200:404,headers:{'Content-Type':'%s','Cache-Control
 """ % (json.dumps(data, ensure_ascii=False), mime)
 
 
-def build(ref):
+def build(ref, extra=(), out=OUT):
     if not __debug__:
         raise RuntimeError('Validation requires normal Python mode')
     assert re.fullmatch('[0-9a-f]{40}|LOCAL', ref)
-    OUT.mkdir(exist_ok=True)
+    out.mkdir(exist_ok=True)
     films, playlists, captions = [], {}, []
-    for path in sorted(HERE.glob('[0-9]*.json')):
+    for path in sorted([*HERE.glob('[0-9]*.json'), *extra]):
         film = json.loads(path.read_text())
         slug = film['slug']
         assert slug==path.stem and re.fullmatch('[a-z0-9-]+',slug)
-        folder, = [p.parent for p in (ROOT/'movies').glob('*/config.json') if p.parent.name.lower()=='itunes-movie-'+slug]
+        folder, = [p.parent for p in (ROOT/'movies').glob('*/config.json') if p.parent.name.lower().replace('.','')=='itunes-movie-'+slug]
         cfg = json.loads((folder/'config.json').read_text())
         assert cfg.get('publish_authorized') is not False and cfg.get('enabled')
+        if path.parent != HERE:
+            assert ref=='LOCAL' and out!=OUT and cfg.get('publish_authorized') is True and cfg.get('rights_evidence')
+        assert slug not in {f['slug'] for f in films}
         assert cfg['resource']=='P'+film['program']+'_A'+film['asset']
         assert cfg['language']==film['language']
         assert film['segment'] in cfg['rule'] and film['segment'].startswith(cfg['resource']+'_'+cfg['language']+'_subtitles')
@@ -92,21 +95,21 @@ def build(ref):
                 assert match
                 indexed[int(match[2])] = body
             parts = [indexed[i] for i in range(len(parts))]
-        elif 'directory' in film:
-            assert '/'+film['directory']+'/'+film['segment'] in cfg['rule'].replace('\\/','/')
+        elif 'directory' in film and slug!='2014-interstellar':
+            assert '/'+film['directory']+'/'+film['segment'] in cfg['rule'].replace('\\/','/').replace('\\-','-')
         else:
-            assert slug=='2017-coco'
+            assert slug=='2017-coco' or (slug=='2014-interstellar' and 'directory' in film)
         root = BASE+slug+'/'
         playlists[root+'index.m3u8?rev='+REV] = timeline(film.pop('timeline'),parts,slug)
         table = {root+str(i)+'.webvtt?rev='+REV:v for i,v in enumerate(parts)}
         table[root+'empty.webvtt?rev='+REV] = HEADER
         name = slug+'.caption.js'
-        (OUT/name).write_text(responder(table,'text/vtt; charset=utf-8'))
+        (out/name).write_text(responder(table,'text/vtt; charset=utf-8'))
         films.append(film)
         captions.append(name)
         print(slug,len(parts),sum(x.count('-->') for x in parts))
-    (OUT/'master.js').write_text((HERE/'master.in').read_text().replace('__FILMS__',json.dumps(films)))
-    (OUT/'playlist.js').write_text(responder(playlists,'application/vnd.apple.mpegurl'))
+    (out/'master.js').write_text((HERE/'master.in').read_text().replace('__FILMS__',json.dumps(films)))
+    (out/'playlist.js').write_text(responder(playlists,'application/vnd.apple.mpegurl'))
     lines = (ROOT/'shadowrocket/subtitles-independent-movies-v1.module').read_text().splitlines()
     rules = lines[3:6]+[lines[7].replace('2022-the-menu',f['slug']).replace('itunes-zh-v1',REV) for f in films]
     prefix = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'+ref+'/independent/v2/dist/'
@@ -114,7 +117,7 @@ def build(ref):
     for rule,name in zip(rules,['master.js','master.js','playlist.js']+captions,strict=True):
         rule = rule.split('script-path=')[0].replace('.Coco.', '.').replace('2017-coco|2022-the-menu|1995-braveheart|2016-finding-dory','|'.join(f['slug'] for f in films))
         module.append(rule+'script-path='+prefix+name)
-    (OUT/'independent-v2.module').write_text('\n'.join(module+lines[-2:]+['']))
+    (out/'independent-v2.module').write_text('\n'.join(module+lines[-2:]+['']))
 
 
 if __name__=='__main__':
