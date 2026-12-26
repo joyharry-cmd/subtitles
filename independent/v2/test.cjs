@@ -1,15 +1,21 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const path=require('node:path');
+const staging=process.argv[2]?path.resolve(process.argv[2]):null;
 process.chdir(__dirname);
+const dist=staging?path.join(staging,'preview'):'dist';
+const inputs=[__dirname,...(staging?[path.join(staging,'inputs')]:[])].flatMap(folder=>
+ fs.readdirSync(folder).filter(x=>/^\d.*json$/.test(x)).map(file=>path.join(folder,file)));
 const read=f=>fs.readFileSync(f,'utf8');
-const rules=read('dist/independent-v2.module').split('\n').filter(x=>x.includes('script-path=')).map(line=>({
+const rules=read(path.join(dist,'independent-v2.module')).split('\n').filter(x=>x.includes('script-path=')).map(line=>({
  pattern:new RegExp(line.split('pattern=')[1].split(',requires-body')[0]),
  file:line.split('/').pop()
 }));
-assert.equal(rules.length,6);
+assert.equal(rules.length,3+inputs.length);
 const scripts=new Map();
 for(const {file} of rules){
- const code=read('dist/'+file);
- assert(!/persistentStore|console\.|getRandomValues|finding-dory/.test(code));
+ const code=read(path.join(dist,file));
+ assert(!/persistentStore|console\.|getRandomValues/.test(code));
+ if(!staging)assert(!code.includes('finding-dory'));
  if(file!=='master.js')assert(!code.includes('$httpClient'));
  scripts.set(file,new vm.Script(code));
 }
@@ -31,7 +37,7 @@ function run(url,response,upstream,method='GET'){
  return results[0].response||results[0];
 }
 const uts=src=>run('https://uts-api.itunes.apple.com/uts/v3/test',{status:200,body:JSON.stringify({hlsUrl:src,untouched:src})});
-for(const file of fs.readdirSync('.').filter(x=>/^\d.*json$/.test(x))){
+for(const file of inputs){
  const f=JSON.parse(read(file));
  const src='https://play.itunes.apple.com/WebObjects/MZPlayLocal.woa/hls/playlist.m3u8?id='+f.program+'&a='+f.asset+'&test=a%26b';
  for(const bad of [src+'&id=2',src.replace(f.asset,'0'),src.replace('play.itunes','evil.itunes'),src+'&mainAssetAdamId=2'])assert(!uts(bad).body);

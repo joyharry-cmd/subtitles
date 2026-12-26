@@ -21,7 +21,7 @@ for url in sorted(set(urls)):
     filename=url.split('/')[-1]
     body=(dist/filename).read_bytes()
     if args.verify_github:
-        wire=subprocess.check_output(['curl','--fail','--silent','--show-error','--retry','2',
+        wire=subprocess.check_output(['curl','--fail','--silent','--show-error','--retry','5','--retry-delay','1',
                                       '--max-time','25','--write-out','%{http_code}',url])
         assert wire==body+b'200'
         print('HTTP 200 verified',filename)

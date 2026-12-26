@@ -1,6 +1,8 @@
 """Use repository timing tags and synthetic Master/URI fixtures only."""
 import json
 import tempfile
+import subprocess
+import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -86,6 +88,34 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(sum('复核一致' in r[-2] for r in rows),3)
             self.assertFalse(list((root/'out/inputs').iterdir()))
             self.assertNotIn('PRIVATE_CANARY',(root/'out/report.csv').read_text())
+
+    def test_holdout_build(self):
+        # In a disposable workspace, hold back Braveheart and re-import its known timeline.
+        f,parts,tags,m,v=self.real[0]
+        self.assertEqual(f['slug'],'1995-braveheart')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            work=root/'independent/v2'
+            work.mkdir(parents=True)
+            for name in ['build.py','ingest.py','master.in','test.cjs','2017-coco.json','2022-the-menu.json']:
+                shutil.copy(HERE/name,work)
+            original=HERE.parents[1]
+            (root/'shadowrocket').mkdir()
+            shutil.copy(original/'shadowrocket/subtitles-independent-movies-v1.module',root/'shadowrocket')
+            for folder in (original/'movies').iterdir():
+                if folder.name.lower().removeprefix('itunes-movie-') in {x[0]['slug'] for x in self.real}:
+                    shutil.copytree(folder,root/'movies'/folder.name)
+            src=root/'src'
+            src.mkdir()
+            (src/'master.m3u8').write_text(m)
+            (src/'playlist.m3u8').write_text(v)
+            import sys
+            subprocess.run([sys.executable,'-X','utf8','-B','ingest.py',src,root/'stage'],cwd=work,check=True)
+            self.assertTrue((root/'stage/inputs/1995-braveheart.json').exists())
+            subprocess.run(['node','test.cjs',root/'stage'],cwd=work,check=True)
+            for file in (root/'stage').rglob('*'):
+                if file.is_file():
+                    self.assertNotIn('PRIVATE_CANARY',file.read_text(encoding='utf-8'))
 
     def test_staging_only(self):
         # Treat one verified film as pending. No synthetic timeline for an unknown film.

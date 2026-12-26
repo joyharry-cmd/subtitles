@@ -89,9 +89,9 @@ def master(text,film):
                 continue
             uri = a.get('URI','').split('?')[0]
             match = re.fullmatch(HOST+'('+DIR+')/('+re.escape(film['segment'][:-1])+r'_B\d+\.m3u8)',uri)
-            if match:
-                tracks.add(match.groups())
-                groups.add((a.get('PATHWAY-ID'),a.get('GROUP-ID')))
+            need(match,'Master 字幕资源或版本不符')
+            tracks.add(match.groups())
+            groups.add((a.get('PATHWAY-ID'),a.get('GROUP-ID')))
         elif line.startswith('#EXT-X-STREAM-INF:'):
             a = attrs(line)
             need(i+1<len(lines) and not lines[i+1].startswith('#') and a.get('SUBTITLES'),'Master 缺变体或字幕组')
@@ -107,6 +107,7 @@ def master(text,film):
 
 def media(text,film,parts,directory):
     lines = [s.strip() for s in text.splitlines() if s.strip()]
+    need(not any(len(line)>16384 for line in lines),'清单行过长')
     need(len(lines)>5 and lines[-1]=='#EXT-X-ENDLIST','缺完整 VOD 或 ENDLIST')
     need(lines[:2]==['#EXTM3U','#EXT-X-VERSION:7'] and lines[3]=='#EXT-X-PLAYLIST-TYPE:VOD',
          '需 VERSION 7 完整 VOD')
@@ -129,6 +130,8 @@ def media(text,film,parts,directory):
         need(uri==name or re.fullmatch(HOST+re.escape(directory+'/'+name),uri),'资源、版本、目录、分段编号或尾段不符')
         index += 2
     need(index==len(lines)-1,'额外分段或标签')
+    peak=max(float(tag[8:-1]) for tag in tags if tag.startswith('#EXTINF:'))
+    need(tags[2]=='#EXT-X-TARGETDURATION:'+str(int(peak+0.5)),'目标时长与最大分段不符')
     tags.append(lines[-1])
     try:
         timeline(tags,parts,film['slug'])
@@ -157,8 +160,18 @@ def ingest(source,out):
     status = defaultdict(list)
     files = defaultdict(list)
     ignored = 0
+    hints = defaultdict(set)
     for path in sorted(source.rglob('*')):
-        if path.suffix.lower() not in ('.txt','.m3u8') or path.is_symlink():
+        if path.name=='report.json' and not path.is_symlink():
+            try:
+                track=json.loads(read(path))['track']
+                key='P'+str(track['movie_id'])+'_A'+str(track['asset_id'])
+                if key in records:
+                    hints[key].add('工厂报告')
+            except (OSError,ValueError,TypeError,KeyError,Reject,RecursionError):
+                ignored += 1
+            continue
+        if path.suffix.lower() not in ('.txt','.m3u8') or path.is_symlink() or not path.is_file():
             continue
         try:
             text = read(path)
@@ -166,6 +179,8 @@ def ingest(source,out):
                 continue
             if '#EXTINF:' not in text and '#EXT-X-STREAM-INF:' in text:
                 files[path.parent].append(path)
+                for key in set(re.findall(RESOURCE,text)) & records.keys():
+                    hints[key].add('Master 线索')
                 continue
             ids = set(re.findall(RESOURCE,'\n'.join(line.split('?')[0] for line in text.splitlines())))
             if len(ids)!=1 or not ids<=records.keys():
@@ -220,6 +235,8 @@ def ingest(source,out):
             state = '本地候选，待发布验证'
             (staged/(film['slug']+'.json')).write_text(json.dumps(candidates[0],indent=2)+'\n',encoding='utf-8')
         action = '；'.join(sorted(errors)) or ('核对真机与授权' if candidates else '补齐同目录购买版 Master 和字幕 VOD')
+        if not candidates and not errors and hints[resource]:
+            action = '发现'+'、'.join(sorted(hints[resource]))+'；'+action
         if existing and not errors:
             action = '无需导入'
         elif not allowed and not existing:
