@@ -1,0 +1,10 @@
+#!name=Coco 购买版 · 独立简中 D1
+#!desc=启用即生效。请停用旧西语替换及其他 Apple TV 脚本。从 Apple TV 首页播放 Coco。
+[Script]
+Coco.Store.D1.UTS = type=http-response,engine=webview,pattern=^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\/,requires-body=1,max-size=4194304,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/05745c6027d14b7bbdb2b9456b7ef5b8b8fda857/experiments/coco-store-dual-r1.js
+Coco.Store.D1.Master = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_master\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/05745c6027d14b7bbdb2b9456b7ef5b8b8fda857/experiments/coco-store-dual-r1.js
+Coco.Store.D1.Playlist = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/index\.m3u8(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/65dd40bde0a49224911fd068188239b861d49259/experiments/coco-store-dual-zh-r1.js
+Coco.Store.D1.Caption = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_zh\/2017-coco\/coco-[0-9]+\.webvtt(?:\?.*)?$,requires-body=0,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/65dd40bde0a49224911fd068188239b861d49259/experiments/coco-store-dual-zh-r1.js
+Coco.Store.D1.Cleanup = type=http-request,engine=webview,pattern=^https:\/\/hls-amt\.itunes\.apple\.com\/__apple_movie_master\/2017-coco\/clear(?:\/[a-f0-9]{32})?$,requires-body=0,timeout=10,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/05745c6027d14b7bbdb2b9456b7ef5b8b8fda857/experiments/coco-store-dual-r1.js
+[MITM]
+hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com
