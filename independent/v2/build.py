@@ -1,5 +1,5 @@
 """Offline v2 compiler. No network or edits to production files."""
-import hashlib, json, re, sys
+import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -83,10 +83,19 @@ def build(ref):
         assert cfg['resource']=='P'+film['program']+'_A'+film['asset']
         assert cfg['language']==film['language']
         assert film['segment'] in cfg['rule'] and film['segment'].startswith(cfg['resource']+'_'+cfg['language']+'_subtitles')
-        if 'directory' in film:
-            assert '/'+film['directory']+'/'+film['segment'] in cfg['rule'].replace('\\/','/')
         parts = extract(folder)
-        assert isinstance(parts,list)
+        if isinstance(parts,dict):
+            prefix = '/itunes-assets/'+film['directory']+'/'+film['segment']
+            indexed = {}
+            for url,body in parts.items():
+                match = re.fullmatch(r'https://vod-(ap|ak|fa)-amt\.tv\.apple\.com'+re.escape(prefix)+r'(\d+)\.webvtt',url)
+                assert match
+                indexed[int(match[2])] = body
+            parts = [indexed[i] for i in range(len(parts))]
+        elif 'directory' in film:
+            assert '/'+film['directory']+'/'+film['segment'] in cfg['rule'].replace('\\/','/')
+        else:
+            assert slug=='2017-coco'
         root = BASE+slug+'/'
         playlists[root+'index.m3u8?rev='+REV] = timeline(film.pop('timeline'),parts,slug)
         table = {root+str(i)+'.webvtt?rev='+REV:v for i,v in enumerate(parts)}
@@ -109,4 +118,6 @@ def build(ref):
 
 
 if __name__=='__main__':
-    build(sys.argv[1] if len(sys.argv)>1 else 'LOCAL')
+    module = OUT/'independent-v2.module'
+    pinned = re.search(r'/subtitles/([a-f0-9]{40})/',module.read_text()) if module.exists() else None
+    build(sys.argv[1] if len(sys.argv)>1 else pinned[1] if pinned else 'LOCAL')
