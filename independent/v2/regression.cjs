@@ -97,10 +97,26 @@ for(const [i,f] of films.entries()){
  assert.equal(output.length,lines.length+3);
  assert.equal(output.filter(x=>!x.includes('LANGUAGE="zh-Hans"')).join('\r\n'),absolute(master));
  assert.equal(test.value.headers['Cache-Control'],'private, no-store');
- for(const bad of [master.replace('_B3','_V3_B3'),master.replace('vod-ap','vod-evil'),master.replace(f.asset,'999'),
-   master.replace('vod-ap','vod-fa'),master.replace('https://vod-ap','//vod-ap'),
+ for(const compatible of [
+   master.replace('_B3','_V3_B3').replace('/itunes-assets/','/alternate-directory/'),
+   master.replace('vod-ap','vod-fa').replace('https://vod-fa','//vod-fa'),
+   master.replace(',NAME="A, 1"',',NAME="A, 1",UNFAMILIAR FIELD,DUP=1,DUP=2'),
+   master.replaceAll('PATHWAY-ID="ap",URI=', 'URI='),
+   master.replace(f.language,'fr-CA'),
+ ]){
+  const merged=execute(url,null,compatible,1).value.body.split('\r\n');
+  assert.equal(merged.length,lines.length+3);
+  assert.equal(merged.filter(x=>!x.includes('LANGUAGE="zh-Hans"')).join('\r\n'),
+    absolute(compatible).replace(/"\/\/vod-fa/g,'"https://vod-fa'));
+ }
+ for(const bad of [master.replace(f.asset,'999'),
    master.replace('SUBTITLES="sap"','SUBTITLES="other"'),master.replace('GROUP-ID="sap"','GROUP-ID="sap",GROUP-ID="other"'),
-   master.replace('LANGUAGE="de"','LANGUAGE="zh-Hans"'),master.replace('TYPE=SUBTITLES','TYPE=AUDIO')]){
+   master.replace('SUBTITLES="sap"','SUBTITLES="sap",SUBTITLES="sap"'),
+   master.replace('SUBTITLES="sap"','SUBTITLES="sap"junk'),
+   master.replace('GROUP-ID="sap"','X="prefix,GROUP-ID=sap"'),
+   master.replace('GROUP-ID="sap"','GROUP-ID="sap",LANGUAGE="zh-Hans"'),
+   master.replace('PATHWAY-ID="ap",URI="https://vod-ap','PATHWAY-ID="fa",URI="https://vod-ap'),
+   master.replace('LANGUAGE="de"','LANGUAGE="zh-Hans"'),master.replaceAll('TYPE=SUBTITLES','TYPE=AUDIO')]){
   assert.equal(execute(url,null,bad,1).value.body,absolute(bad));
  }
  for(const mode of ['timeout','throw','denied','error']){

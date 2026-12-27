@@ -6,9 +6,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from build import ROOT, HERE, build, extract, timeline
+from build import DIRECTORY as DIR, ROOT, HERE, build, extract, timeline
 
-DIR = r'HLSVideo\d{2,4}/v4/(?:[a-f0-9]{2}/){3}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}'
 HOST = r'https://vod-(?:ap|ak|fa)-amt\.tv\.apple\.com/itunes-assets/'
 RESOURCE = r'P[0-9]+_A[0-9]+'
 PATHS = {'ap','ak','fa'}

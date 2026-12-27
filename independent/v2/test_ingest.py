@@ -58,6 +58,7 @@ class ImportTest(unittest.TestCase):
     def test_master_failures(self):
         f,_,_,m,_=self.real[0]
         for bad in [m.replace(f['asset'],'0'),m.replace('vod-ak','vod-evil'),
+                    m.replace('vod-ak','vod-fa',1),m.replace('TYPE=SUBTITLES','TYPE=SUBTITLES,DUP=1,DUP=2',1),
                     m.replace('_B1','_V2_B1'),m.replace(f['directory'],FAKE_DIR),
                     m.replace('TYPE=SUBTITLES','TYPE=AUDIO'),m.replace('GROUP-ID','LANGUAGE'),
                     m+'\n'+m,m.replace('PATHWAY-ID="ap"','PATHWAY-ID="fa"')]:

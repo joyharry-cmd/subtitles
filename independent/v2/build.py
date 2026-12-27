@@ -5,10 +5,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / 'dist'
-REV = 'itunes-zh-u1'
+REV = 'itunes-zh-u2'
 MODULE = 'independent-unified.module'
 BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
+DIRECTORY = r'HLSVideo\d{2,4}/v4/(?:[a-f0-9]{2}/){3}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}'
 
 
 def extract(folder):
@@ -72,7 +73,7 @@ def build(ref, extra=(), out=OUT):
     if not __debug__:
         raise RuntimeError('Validation requires normal Python mode')
     assert re.fullmatch('[0-9a-f]{40}|LOCAL', ref)
-    movies, purchases, playlists, captions = {}, {}, {}, {}
+    assets, purchases, playlists, captions = {}, {}, {}, {}
     for path in sorted([*HERE.glob('[0-9]*.json'), *extra]):
         film = json.loads(path.read_text(encoding='utf-8'))
         slug = film['slug']
@@ -82,13 +83,16 @@ def build(ref, extra=(), out=OUT):
         assert cfg.get('publish_authorized') is not False and cfg.get('enabled')
         if path.parent != HERE:
             assert ref=='LOCAL' and out!=OUT and cfg.get('publish_authorized') is True and cfg.get('rights_evidence')
-        assert slug not in movies
+        assert slug not in assets
         assert all(re.fullmatch(r'\d+', film[key], re.ASCII) for key in ('program', 'asset'))
         purchase = film['program']+':'+film['asset']
         assert purchase not in purchases
         assert cfg['resource']=='P'+film['program']+'_A'+film['asset']
         assert cfg['language']==film['language']
-        assert film['segment'] in cfg['rule'] and film['segment'].startswith(cfg['resource']+'_'+cfg['language']+'_subtitles')
+        segment = re.escape(cfg['resource']+'_'+cfg['language']+'_subtitles')
+        assert re.fullmatch(segment+r'(?:_V2)?-', film['segment']) and film['segment'] in cfg['rule']
+        if 'directory' in film:
+            assert re.fullmatch(DIRECTORY, film['directory'])
         parts = extract(folder)
         if isinstance(parts,dict):
             prefix = '/itunes-assets/'+film['directory']+'/'+film['segment']
@@ -109,26 +113,26 @@ def build(ref, extra=(), out=OUT):
         name = slug+'.caption.js'
         captions[name] = responder(table,'text/vtt; charset=utf-8')
         purchases[purchase] = slug
-        movies[slug] = {key: film[key] for key in ('asset', 'language', 'segment', 'directory') if key in film}
+        assets[slug] = film['asset']
         print(slug,len(parts),sum(x.count('-->') for x in parts))
-    catalog = json.dumps(dict(purchases=purchases, movies=movies), separators=(',', ':'))
+    catalog = json.dumps(dict(purchases=purchases, assets=assets), separators=(',', ':'))
     template = (HERE/'master.in').read_text(encoding='utf-8-sig')
     prefix = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'+ref+'/independent/v2/dist/'
     hls = r'https:\/\/hls-amt\.itunes\.apple\.com\/'
-    slugs = '(?:'+'|'.join(movies)+')'
+    slugs = '(?:'+'|'.join(assets)+')'
     rules = [
         ('UTS.response', r'^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\/', 'master.js', 30),
         ('Master.request', rf'^{hls}__apple_movie_master\/{slugs}\/index\.m3u8(?:\?.*)?$', 'master.js', 30),
         ('Playlist.request', rf'^{hls}__apple_movie_zh\/{slugs}\/index\.m3u8\?([^#]+)$', 'playlist.js', 10),
     ]
-    module = ['#!name=iTunes 购买版 · 独立简中融合实验', '#!desc='+', '.join(movies), '[Script]']
+    module = ['#!name=iTunes 购买版 · 独立简中轻量实验', '#!desc='+', '.join(assets), '[Script]']
     for label, pattern, script, timeout in rules:
         response = label.endswith('.response')
         kind = 'response' if response else 'request'
         body = '1,max-size=4194304' if response else '0'
         module.append(f'iTunes.Movie.zh-Hans.Independent.{label} = type=http-{kind},engine=webview,'
                       f'pattern={pattern},requires-body={body},timeout={timeout},script-path={prefix}{script}')
-    for slug, script in zip(movies, captions, strict=True):
+    for slug, script in zip(assets, captions, strict=True):
         module.append(f'iTunes.Movie.{slug}.zh-Hans.Independent.Caption.request = type=http-request,engine=webview,'
                       rf'pattern=^{hls}__apple_movie_zh\/{slug}\/(?:[0-9]+|empty)\.webvtt\?rev={REV}$'
                       f',requires-body=0,timeout=15,script-path={prefix}{script}')

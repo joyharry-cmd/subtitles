@@ -46,14 +46,14 @@ for(const file of inputs){
  const {hlsUrl,untouched}=JSON.parse(uts(src).body);
  assert.equal(untouched,src);
  assert.equal(new URL(hlsUrl).searchParams.get('src'),src);
- for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('rev=itunes-zh-u1','rev=itunes-zh-v2')])assert.equal(run(bad).status,400);
+ for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('rev=itunes-zh-u2','rev=itunes-zh-u1')])assert.equal(run(bad).status,400);
  const master=['#EXTM3U','#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.adam-id",VALUE="'+f.asset+'"',
  '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://test"',
  ...['ak','fa','ap'].flatMap(p=>[
  '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="'+p+'",LANGUAGE="'+f.language+'",PATHWAY-ID="'+p+'",URI="https://vod-'+p+'-amt.tv.apple.com/itunes-assets/'+(f.directory||'test')+'/'+f.segment.slice(0,-1)+'_B1.m3u8"',
  '#EXT-X-STREAM-INF:BANDWIDTH=1,PATHWAY-ID="'+p+'",SUBTITLES="'+p+'"','https://example.invalid/'+p
  ])].join('\n');
- for(const bad of [master.replace(f.asset,'0'),master.replaceAll('_subtitles','_subtitles_V3'),master.replaceAll(f.language,'zh-Hans')])assert.equal(run(hlsUrl,null,bad).body,bad);
+ for(const bad of [master.replace(f.asset,'0'),master.replaceAll(f.language,'zh-Hans')])assert.equal(run(hlsUrl,null,bad).body,bad);
  const output=run(hlsUrl,null,master).body.split('\n');
  assert.equal(output.filter(l=>!l.includes('LANGUAGE="zh-Hans"')).join('\n'),master);
  const added=output.filter(l=>l.includes('LANGUAGE="zh-Hans"'));

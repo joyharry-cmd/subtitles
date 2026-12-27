@@ -60,14 +60,18 @@ function uts(response) {
   return {body: rewritten};
 }
 
-function hlsAttrs(input) {
+// Read fields that control injection and skip commas inside quoted values.
+function trackAttrs(input) {
   const fields = Object.create(null);
-  const field = /([A-Z0-9-]+)=("[^"]*"|[^,"\s]+)(?:,|$)/y;
-  if (!input || input.endsWith(',')) throw Error();
-  while (field.lastIndex < input.length) {
-    const match = field.exec(input);
-    if (!match || match[1] in fields) throw Error();
-    fields[match[1]] = match[2];
+  const field = /(?:^|,)\s*(TYPE|GROUP-ID|LANGUAGE|PATHWAY-ID|SUBTITLES|DATA-ID|VALUE)\s*=\s*("[^"]*"|[^,"]*)\s*|"[^"]*"|"/g;
+  let match;
+  while ((match = field.exec(input))) {
+    const key = match[1];
+    if (match[0] === '"') throw Error();
+    if (key) {
+      const next = input[field.lastIndex];
+      fields[key] = key in fields || (next && next !== ',') ? null : match[2].trim();
+    }
   }
   return fields;
 }
@@ -76,24 +80,14 @@ function quoted(value) {
   return value && value.startsWith('"') ? value.slice(1, -1) : '';
 }
 
-function matchingEdition(uri, path, movie) {
-  const u = new URL(uri);
-  const base = '/itunes-assets/' + (movie.directory ? movie.directory + '/' : '');
-  const file = u.pathname.slice(u.pathname.lastIndexOf('/') + 1);
-  return pathways.includes(path) && u.origin === 'https://vod-' + path + '-amt.tv.apple.com' &&
-    !u.username && !u.password && u.pathname.startsWith(base) &&
-    (movie.directory ? u.pathname === base + file : u.pathname.length > base.length + file.length) &&
-    /_B\d+\.m3u8$/.test(file) && file.replace(/_B\d+\.m3u8$/, '-') === movie.segment;
-}
-
-function addSubtitles(lines, slug, movie) {
-  const groups = Object.create(null), subtitlePaths = Object.create(null), versions = Object.create(null);
+function addSubtitles(lines, slug) {
+  const groups = Object.create(null), subtitlePaths = Object.create(null);
   const missing = [];
   let at = -1, identity = 0, existing = false;
   for (let i = 1; i < lines.length; i++) {
     const tag = /^#EXT-X-(STREAM-INF|MEDIA|SESSION-DATA):/.exec(lines[i]);
     if (!tag) continue;
-    const f = hlsAttrs(lines[i].slice(tag[0].length));
+    const f = trackAttrs(lines[i].slice(tag[0].length));
     const path = quoted(f['PATHWAY-ID']);
     if (tag[1] === 'STREAM-INF') {
       if (!pathways.includes(path) || !lines[i + 1] || lines[i + 1][0] === '#') return;
@@ -106,25 +100,28 @@ function addSubtitles(lines, slug, movie) {
         if (groups[path] && groups[path] !== group) return;
         groups[path] = group;
       }
-    } else if (tag[1] === 'MEDIA' && f.TYPE === 'SUBTITLES') {
+    } else if (tag[1] === 'MEDIA') {
+      if (f.TYPE === null) return;
+      if (f.TYPE !== 'SUBTITLES') continue;
       if (at < 0) at = i;
       const group = quoted(f['GROUP-ID']);
       const language = quoted(f.LANGUAGE);
-      if (!group || /[\x00-\x1f\x7f]/.test(group) || (path && !pathways.includes(path))) return;
+      if (!group || /[\x00-\x1f\x7f]/.test(group) ||
+          ('PATHWAY-ID' in f && !pathways.includes(path)) || ('LANGUAGE' in f && !language)) return;
       if (path && subtitlePaths[group] && subtitlePaths[group] !== path) return;
-      if (path) subtitlePaths[group] = path;
+      subtitlePaths[group] = path || subtitlePaths[group] || '';
       if (language.toLowerCase() === 'zh-hans') existing = true;
-      if (language === movie.language && f.FORCED !== 'YES') {
-        if (!matchingEdition(quoted(f.URI), path, movie)) return;
-        (versions[path] ||= new Set()).add(group);
+    } else {
+      if (f['DATA-ID'] === null) return;
+      if (quoted(f['DATA-ID']) === 'com.apple.hls.feature.adam-id') {
+        if (quoted(f.VALUE) !== catalog.assets[slug]) return;
+        identity++;
       }
-    } else if (tag[1] === 'SESSION-DATA' && f['DATA-ID'] === '"com.apple.hls.feature.adam-id"') {
-      if (quoted(f.VALUE) !== movie.asset) return;
-      identity++;
     }
   }
   if (identity !== 1 || existing || new Set(Object.values(groups)).size !== pathways.length ||
-      !pathways.every(path => versions[path]?.has(groups[path]) && subtitlePaths[groups[path]] === path)) return;
+      !pathways.every(path => groups[path] in subtitlePaths &&
+        (!subtitlePaths[groups[path]] || subtitlePaths[groups[path]] === path))) return;
 
   const additions = pathways.map(path => '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="' + groups[path] +
     '",LANGUAGE="zh-Hans",NAME="简体中文",AUTOSELECT=YES,DEFAULT=NO,FORCED=NO,ASSOC-LANGUAGE="zh"' +
@@ -187,8 +184,8 @@ function master(slug, query) {
           /^#EXTINF:/m.test(body) || body.includes('\x00')) return fail();
       try {
         const lines = body.split(/\r?\n/);
-        try { addSubtitles(lines, slug, catalog.movies[slug]); } catch (_) {}
         rebase(lines, source);
+        try { addSubtitles(lines, slug); } catch (_) {}
         send(200, lines.join(body.includes('\r\n') ? '\r\n' : '\n'), 'application/vnd.apple.mpegurl');
       } catch (_) {
         fail();
@@ -206,7 +203,7 @@ if (/^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\//.test(url)) {
 }
 if (url.startsWith(masterRoot)) {
   const route = /^([\da-z-]+)\/index\.m3u8(?:\?([^#]*))?$/.exec(url.slice(masterRoot.length));
-  if (route && Object.prototype.hasOwnProperty.call(catalog.movies, route[1]))
+  if (route && Object.prototype.hasOwnProperty.call(catalog.assets, route[1]))
     return master(route[1], route[2] || '');
 }
 return $done({});
