@@ -1,4 +1,4 @@
-# iTunes 独立简中轻量实验版
+# iTunes 独立简中播放修复实验版
 
 Shadowrocket 订阅使用 [independent-unified.module](dist/independent-unified.module)。仅启用这一份字幕模块测试。当前覆盖 Braveheart、Coco 和 The Menu，共 312 个编号段及 5 个尾段条目。设备播放待验证。
 
@@ -9,7 +9,15 @@ Shadowrocket 订阅使用 [independent-unified.module](dist/independent-unified.
 - 所有影片使用同一份无目录配置规范。离线导入以当次 Master 发现的目录核对同份 VOD 和可选工厂报告。构建校验资源、编号、WebVTT 正文与时间轴。播放期间，同一 Asset 的新剪辑仍须用实际清单复核同步。
 - 已有简中或 Master 身份、字幕组结构不符合时，返回取回的原轨，并把相对资源地址解析到原始 Master。原有音视频、字幕和绝对密钥 URI 随清单保留。无效请求为 400，上游失败为 502 或 504。
 - Playlist 提供预生成的 VOD，Caption 按影片返回原有 WebVTT。两者都从本地脚本响应。公共 UTS、Master 和 Playlist 三条规则，每片一条 Caption 规则。MITM 限于 uts-api.itunes.apple.com 与 hls-amt.itunes.apple.com。
-- 运行时无持久化、原字幕清单预检或逐段日志。Master 的 src 参数携带可逆编码的原始购买地址，代理记录按敏感信息处理。
+- 新地址全程无状态，只有已知旧版的代号型 Master 才读取现有映射。播放流程无持久化写入或原字幕清单预检。Master 的 src 参数携带可逆编码的原始购买地址，代理记录按敏感信息处理。
+
+## 播放故障修复
+
+对照已在设备上验证过的 D2.1（c9acd0d）。它会忽略外层无关的 Master 参数，只在原始购买地址缺少对应参数时转发两个合法的 interstitial 布尔值。轻量版曾直接拒绝额外参数、非布尔扩展值和旧修订号，在取回任何 Apple 清单前返回 400。相同的合成请求已在旧版和修复版上分别复现 400 和 200。
+
+修复版保留原始购买 URL 字节、购买主机限制和 Program/Asset/影片三重对照，忽略额外外层参数并兼容已知旧修订。旧无状态地址继续用其中携带的原地址。D1、D2 和旧 V1 的短代号只尝试只读查找原有且未过期的单条映射。查不到时返回 410；退出 Apple TV App 后从影片详情页重新进入以请求新的播放地址。已缓存的已知版本字幕清单和分段路径仍使用同一套预生成时间轴和正文。
+
+Shadowrocket 脚本日志可按 `[Independent.Playback]` 筛选。日志仅包含阶段码和必要的状态码，例如 `bridge_query 400`、`cached_route_missing 410`、`upstream_http 403` 或 `master_native`。最后一项表示已向播放器返回原 Master 轨道。复测如仍失败，只记录阶段码、设备、入口和影片，避免发送代理请求日志。实际故障设备仍需复验。
 
 ## 构建与复验
 
@@ -31,7 +39,7 @@ python3 -X utf8 -B independent/v2/package.py
 
 ## 轻量版性能基线
 
-下表记录轻量版运行时的对比结果。本次输入规范统一后，生成的脚本、模块和发布哈希与轻量版逐字节一致。
+下表记录轻量版运行时的对比结果。播放修复后通过同一桌面脚本重验，正常路径仍为一次 Master 上游请求和零存储调用。当前 UTS/Master 和 Playlist 分别为 10,683 与 36,486 字节，重验的 Master 中位耗时为 128.05 微秒，基线为 125.50 微秒。
 
 Node 22.15.1，Windows，Core i9‑13900HX。每个脚本复用 VM 上下文，预热 150 次后交错测量 31 批。每批 60 至 2,000 次，取决于场景。测试包括脚本执行及同步模拟回调，排除 VM 创建、脚本下载和真实网络延迟。
 

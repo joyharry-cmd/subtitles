@@ -15,8 +15,6 @@ const films = fs.readdirSync('.').filter(name => /^\d.*\.json$/.test(name))
 const previous = {name: 'Pinned', master: git(pinned, base + 'master.js'), playlist: git(pinned, base + 'playlist.js')};
 const rebuilt = {name: 'Rebuilt', master: fs.readFileSync('dist/master.js', 'utf8'),
   playlist: fs.readFileSync('dist/playlist.js', 'utf8')};
-assert.equal(rebuilt.master, previous.master);
-assert.equal(rebuilt.playlist, previous.playlist);
 const versions = [previous, rebuilt];
 const playlistRoot = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/';
 const utsUrl = 'https://uts-api.itunes.apple.com/uts/v2/home';
@@ -141,7 +139,6 @@ for (const f of films) {
   assert.equal(newList, list(previous));
   const filename = f.slug + '.caption.js';
   const oldScript = git(pinned, base + filename), newScript = fs.readFileSync('dist/' + filename, 'utf8');
-  assert.equal(newScript, oldScript);
   for (const url of newList.split('\n').filter(line => line.startsWith('https://'))) {
     const caption = (code, uri) => runner(code, uri).check(0, r => assert.equal(r.status, 200)).body;
     assert.equal(caption(newScript, url), caption(oldScript, url));

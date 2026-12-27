@@ -16,8 +16,8 @@ assert.equal(rules.length,3+inputs.length);
 const scripts=new Map();
 for(const {file} of rules){
  const code=read(path.join(dist,file));
- assert(!/persistentStore|console\.|getRandomValues/.test(code));
- if(file!=='master.js')assert(!code.includes('$httpClient'));
+ assert(!/persistentStore\.write|getRandomValues/.test(code));
+ if(file!=='master.js')assert(!/persistentStore|console\.|\$httpClient/.test(code));
  scripts.set(file,new vm.Script(code));
 }
 function run(url,response,upstream,method='GET'){
@@ -45,7 +45,7 @@ for(const file of inputs){
  const {hlsUrl,untouched}=JSON.parse(uts(src).body);
  assert.equal(untouched,src);
  assert.equal(new URL(hlsUrl).searchParams.get('src'),src);
- for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('rev=itunes-zh-u2','rev=itunes-zh-u1')])assert.equal(run(bad).status,400);
+ for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('rev=itunes-zh-u2','rev=invalid')])assert.equal(run(bad).status,400);
  const master=['#EXTM3U','#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.adam-id",VALUE="'+f.asset+'"',
  '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://test"',
  ...['ak','fa','ap'].flatMap(p=>[
@@ -61,7 +61,11 @@ for(const file of inputs){
  assert(!playlist.includes('src='));
  const lines=run(playlist).body.trim().split('\n');
  assert.deepEqual(lines.filter(l=>l.startsWith('#')),f.timeline);
- assert.equal(run(playlist+'&extra=1').status,404);
+ for(const version of ['itunes-zh-u1','itunes-zh-v2','coco-d1','coco-d2']){
+  const cached=playlist.replace('itunes-zh-u2',version);
+  assert.equal(run(cached+'&extra=1').body,run(playlist).body);
+ }
+ assert.equal(run(playlist+'&rev=itunes-zh-u1').status,404);
  let count=0;
  for(const link of lines.filter(l=>l.startsWith('https'))){
   const r=run(link);
@@ -71,5 +75,7 @@ for(const file of inputs){
  }
  assert.equal(run(lines[5].replace('/0.webvtt','/999.webvtt')).status,404);
  assert.equal(run(lines[5],null,null,'POST').status,404);
+ const alias=lines[5].replace('/0.webvtt','/'+f.slug.split('-').slice(1).join('-')+'-0.webvtt').replace('itunes-zh-u2','coco-d1');
+ assert.equal(run(alias).body,run(lines[5]).body);
  console.log(f.slug,count,'OK');
 }
