@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from layout import package as pkg, preflight, publish, upload
 from test_preflight import EVIDENCE_CASES
 
-FACTORY = 'bba2b723cf55860f599a0583ca06f20f88b4fd77'
+FACTORY = '656914b8e1edfc005fb804dc04677732384afa06'
 
 
 def deny(*args, **kwargs):
@@ -51,8 +51,12 @@ def replacement_cases(root):
     from factory.independent import replacement as rep, release as rel
     for evidence in EVIDENCE_CASES:
         cfg = dict(publish_authorized=True, rights_evidence=evidence)
-        assert rep.has_rights_record(cfg) == (not preflight.issues(cfg))
-    print('Evidence rules agree on', len(EVIDENCE_CASES), 'cases')
+        if evidence in ('pending', 'placeholder'):
+            assert preflight.issues(cfg) == ['evidence-placeholder']
+            assert rep.has_rights_record(cfg), 'Recheck the pinned replacement policy'
+        else:
+            assert rep.has_rights_record(cfg) == (not preflight.issues(cfg))
+    print('Replacement: 13 shared cases agree, directory rejects two additional placeholders')
     for index, (name, rights, status) in enumerate([
         ('demo_zh.js', None, 'ready'), ('subtitle.js', None, 'ready'),
         ('demo.js', None, 'blocked'), ('Demo_zh.js', None, 'blocked'),
@@ -123,25 +127,40 @@ def independent_case(root):
     source.write_bytes(b'1\n00:00:00,010 --> 00:00:01,000\nSynthetic sample\n')
     film = model.load(source, '2026-demo', '123', '456', '2.000', confirmed=True)
     rejected(lambda: package.save(root/'duplicate', [film, film]))
-    folder = package.save(root/'packages', [film])
-    out = root/'export'
-    version = release.offline_export(folder, out)
-    repo = root/'snapshot'
-    repo.mkdir()
-    git(repo, 'init', '-q')
-    git(repo, 'fetch', '-q', str(out/'snapshot.bundle'), 'refs/heads/snapshot')
-    assert git(repo, 'rev-parse', 'FETCH_HEAD').decode().strip() == version
-    manifest = (out/'upload.json').read_bytes()
-    path = json.loads(manifest)[-1]['old'].split('/', 1)[1]
-    with patch.object(pkg, 'ROOT', repo):
-        report, selected = preflight.review('independent', version, path)
-        assert not selected and report['records'][0]['issues'] == ['authorization-missing', 'evidence-missing']
-        rejected(lambda: upload.plan(out, release.ORIGIN, pkg.digest(manifest)))
-        # Structural comparison only. No transfer of the unreviewed fixture.
-        rows = list(publish._assemble('independent', version, release.ORIGIN, path))
-        assert len(rows) == 4 and pkg.manifest_bytes(rows) == manifest
-        assert all((out/'objects'/key).read_bytes() == data for _, _, key, data in rows)
-    print('Known factory gap reproduced: independent structure matches, missing declarations block publication')
+    for evidence in EVIDENCE_CASES:
+        cfg = dict(publish_authorized=True, rights_evidence=evidence)
+        try:
+            film.reviewed(True, evidence)
+        except ValueError:
+            assert preflight.issues(cfg)
+        else:
+            assert not preflight.issues(cfg)
+    print('Independent: 15 evidence cases agree')
+    for reviewed in (False, True):
+        base = root/('reviewed' if reviewed else 'personal')
+        base.mkdir()
+        sample = film.reviewed(True, 'Synthetic-Layout-001') if reviewed else film
+        folder = package.save(base/'packages', [sample])
+        out = base/'export'
+        version = release.offline_export(folder, out)
+        repo = base/'snapshot'
+        repo.mkdir()
+        git(repo, 'init', '-q')
+        git(repo, 'fetch', '-q', str(out/'snapshot.bundle'), 'refs/heads/snapshot')
+        assert git(repo, 'rev-parse', 'FETCH_HEAD').decode().strip() == version
+        manifest = (out/('upload.json' if reviewed else 'preview.json')).read_bytes()
+        path = json.loads(manifest)[-1]['old'].split('/', 1)[1]
+        with patch.object(pkg, 'ROOT', repo):
+            report, selected = preflight.review('independent', version, path)
+            if not reviewed:
+                assert report['blocked'] == ['2026-demo'] and not selected
+                assert (out/'UNREVIEWED.txt').exists() and not (out/'upload.json').exists()
+                rejected(lambda: preflight.require_ready('independent', version, path))
+                continue
+            assert not report['blocked'] and len(selected) == 1
+            rows = upload.plan(out, release.ORIGIN, pkg.digest(manifest))
+            assert len(rows) == 4 and pkg.manifest_bytes(rows) == manifest
+    print('Independent unreviewed preview blocked and reviewed four-object export verified')
 
 
 if __name__ == '__main__':

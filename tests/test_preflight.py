@@ -13,7 +13,7 @@ PLACEHOLDERS = pkg.load('../docs/release-review/placeholder-exclusions.json')
 EXCLUSIONS = {'replacement': tuple(sorted((ET, *BOTH, *PLACEHOLDERS))),
               'independent': tuple(sorted((*BOTH, *PLACEHOLDERS)))}
 EVIDENCE_CASES = (' TBD ', 'n/a', 'ToDo', 'UNKNOWN', 'NONE', '无', '未审核', '待核实',
-                  '---', '许可由发布者自行核实及补充', '  ', None, 'Synthetic proof')
+                  '---', '许可由发布者自行核实及补充', 'pending', 'placeholder', '  ', None, 'Synthetic proof')
 
 
 class Review(unittest.TestCase):
@@ -26,13 +26,13 @@ class Review(unittest.TestCase):
         self.assertEqual(pre.issues(dict(publish_authorized=True, rights_evidence='example')), [])
 
     def test_placeholder_evidence_never_authorizes_release(self):
-        self.assertEqual(len(EVIDENCE_CASES), 13)
+        self.assertEqual(len(EVIDENCE_CASES), 15)
         for index, evidence in enumerate(EVIDENCE_CASES):
             with self.subTest(evidence=evidence):
                 reasons = pre.issues(dict(publish_authorized=True, rights_evidence=evidence))
-                if index < 10:
+                if index < 12:
                     self.assertEqual(reasons, ['evidence-placeholder'])
-                elif index < 12:
+                elif index < 14:
                     self.assertEqual(reasons, ['evidence-empty-or-invalid'])
                 else:
                     self.assertEqual(reasons, [])
