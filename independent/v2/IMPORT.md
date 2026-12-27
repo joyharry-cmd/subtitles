@@ -1,5 +1,7 @@
 # 一次导入多个独立简中轨候选
 
+复用现有仓库字幕和字幕工厂包时，优先使用[批量准备工具](BATCH.md)。本页适用于手中已有规范字幕、Master 和 VOD 的离线导入。
+
 在实验分支的完整仓库副本中运行。只需要 Python 3.11+ 和 Node，导入和测试均离线。不要把缓存、日志、数据库或原始 M3U8 放到 Git 工作区。直接使用维护者已有的已授权、已去敏购买版导出。不要下载付费媒体、密钥或复制账户信息。请优先导出不带查询串的文件。
 
 ## Windows PowerShell
@@ -33,7 +35,7 @@ SubtitleEvidence/
 ```
 
 - Master 保留 EXTM3U、唯一的 com.apple.hls.feature.adam-id、三条 ap/fa/ak 路径上的原始字幕组及对应 STREAM-INF 变体。保留字幕 URI 的 HTTPS 主机、原始 HLSVideo 目录和精确文件名，删除签名和账户查询串。视频变体的资源行可替换为 variant.m3u8。不要包含购买请求地址、密钥值、Cookie 或日志。只用已核实来源的购买版，离线工具不能认证材料出处。
-- VOD 须保留原始 VERSION 7、TARGETDURATION、PLAYLIST-TYPE VOD、每个 EXTINF、每个编号文件名、尾段和 ENDLIST。可用同目录相对文件名或同目录完整字幕 URI。允许 MEDIA-SEQUENCE 0。仅支持连续 0 至 N−1、1 或 2 个各带 DISCONTINUITY 的 3.170 秒 empty.webvtt 尾段。未知结构保留待审。不能按字幕末句推算时长。工厂报告若存在必须对应同一个版本。
+- VOD 须保留原始头部、每个 EXTINF、编号文件名和 ENDLIST。可用同目录相对文件名或同目录完整字幕 URI。编号连续 0 至 N−1。支持两种已核实的布局。V3 按 TARGETDURATION、VERSION、MEDIA-SEQUENCE 0、PLAYLIST-TYPE VOD 排列，无空白尾段。V7 按 VERSION、TARGETDURATION、PLAYLIST-TYPE VOD 排列，可带 MEDIA-SEQUENCE 0，末尾有 1 或 2 个各带 DISCONTINUITY 的 3.170 秒 empty.webvtt。未知结构保留待审。不能按字幕末句推算时长。工厂报告若存在必须对应同一个版本。
 - 每份证据从 Master 读取当次目录。完整 VOD URI 和工厂报告如有提供，须与该 Master 对应。同一电影再次导入时可以使用另一目录，资源版本、编号和时间轴仍须逐项核对。不同 Program/Asset 组合各自提交。
 - 尚未启用的影片须提供 captions.json。内容为按编号从 0 起排序的 UTF-8 JSON 数组，每项是一段完整、已授权的简中 WebVTT，含文件头和时间戳映射。空白尾段由构建器生成。已启用影片复核时使用仓库的规范字幕。
 

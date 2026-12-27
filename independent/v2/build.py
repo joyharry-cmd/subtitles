@@ -11,11 +11,15 @@ BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
 
 
+def movie_slug(path):
+    return path.parent.name.lower().replace('.', '').removeprefix('itunes-movie-')
+
+
 def movie_catalog():
     records = {}
     for path in sorted((ROOT/'movies').glob('*/config.json')):
         cfg = json.loads(path.read_text(encoding='utf-8'))
-        slug = path.parent.name.lower().replace('.', '').removeprefix('itunes-movie-')
+        slug = movie_slug(path)
         program, asset = re.fullmatch(r'P([0-9]+)_A([0-9]+)', cfg['resource']).groups()
         assert slug not in records and re.fullmatch('[a-z0-9-]+', slug)
         records[slug] = (dict(slug=slug, program=program, asset=asset, language=cfg['language']), cfg)
@@ -47,13 +51,20 @@ def ms(time):
 
 
 def timeline(tags, parts, slug):
-    assert tags[:2] == ['#EXTM3U', '#EXT-X-VERSION:7']
-    target = int(re.fullmatch(r'#EXT-X-TARGETDURATION:(\d+)', tags[2])[1])
-    assert tags[3] == '#EXT-X-PLAYLIST-TYPE:VOD' and tags[-1] == '#EXT-X-ENDLIST'
-    lines = tags[:4]
+    v3 = tags[2] == '#EXT-X-VERSION:3'
+    start = 5 if v3 else 4
+    assert tags[0] == '#EXTM3U' and tags[-1] == '#EXT-X-ENDLIST'
+    if v3:
+        assert tags[3] == '#EXT-X-MEDIA-SEQUENCE:0'
+    else:
+        assert tags[1] == '#EXT-X-VERSION:7'
+    target = int(re.fullmatch(r'#EXT-X-TARGETDURATION:(\d+)', tags[1 if v3 else 2])[1])
+    assert tags[start-1] == '#EXT-X-PLAYLIST-TYPE:VOD'
+    assert target == int(max(float(t[8:-1]) for t in tags[start:] if t.startswith('#EXTINF:')) + 0.5)
+    lines = tags[:start]
     elapsed = i = tails = 0
     cut = False
-    for tag in tags[4:-1]:
+    for tag in tags[start:-1]:
         lines.append(tag)
         if tag == '#EXT-X-DISCONTINUITY':
             assert i == len(parts) and not cut
@@ -77,7 +88,7 @@ def timeline(tags, parts, slug):
             i += 1
         lines.append(f'{BASE}{slug}/{name}.webvtt?rev={REV}')
         elapsed += duration
-    assert i == len(parts) and tails and not cut
+    assert i == len(parts) and (tails == 0 if v3 else tails in (1, 2)) and not cut
     return '\n'.join(lines+['#EXT-X-ENDLIST',''])
 
 

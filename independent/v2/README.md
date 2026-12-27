@@ -1,5 +1,7 @@
 # iTunes 独立简中无状态实验版
 
+已有影片批量准备见 [批量迁移](BATCH.md)。工具只在电脑上运行，发布模块和运行时保持原样。
+
 Shadowrocket 订阅使用 [independent-unified.module](dist/independent-unified.module)。测试时只启用这一份字幕模块。当前覆盖 Braveheart、Coco 和 The Menu，共 312 个编号段及 5 个尾段条目。播放修复版 d1e15bb 已由用户真机验证，本次无状态构建已通过离线回归，设备播放待验证。
 
 ## 运行方式

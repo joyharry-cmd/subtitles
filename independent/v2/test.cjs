@@ -16,9 +16,15 @@ assert.equal(rules.length,3+inputs.length);
 const scripts=new Map();
 for(const {file} of rules){
  const code=read(path.join(dist,file));
- assert.doesNotMatch(code, /\$persistentStore|\$prefs\b|console\s*\.|getRandomValues|Independent\.Playback/);
- assert.doesNotMatch(code, /coco-d[12]|itunes-zh-(?:u1|v[12])|Store\.Tracks/);
- if(file!=='master.js')assert(!code.includes('$httpClient'));
+ // Dialogue can contain words like "console." Only exclude a pure JSON caption table.
+ const logic=file.endsWith('.caption.js')?code.replace(/^const table = (.+);$/m,(_,json)=>{
+  const table=JSON.parse(json);
+  assert(Object.entries(table).every(([key,body])=>/^(?:\d+|empty)$/.test(key)&&typeof body==='string'));
+  return 'const table = {};';
+ }):code;
+ assert.doesNotMatch(logic, /\$persistentStore|\$prefs\b|console\s*\.|getRandomValues|Independent\.Playback/);
+ assert.doesNotMatch(logic, /coco-d[12]|itunes-zh-(?:u1|v[12])|Store\.Tracks/);
+ if(file!=='master.js')assert(!logic.includes('$httpClient'));
  scripts.set(file,new vm.Script(code));
 }
 function run(url,response,upstream,method='GET'){

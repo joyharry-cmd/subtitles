@@ -4,6 +4,8 @@ const cp = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const vm = require('node:vm');
+const path = require('node:path');
+const stage = process.argv[2] && path.resolve(process.argv[2]);
 const {performance} = require('node:perf_hooks');
 process.chdir(__dirname);
 
@@ -13,16 +15,18 @@ const pinned = '345eb7a65cfc006f19957ee0ecc1a21f38f54ffc';
 const base = 'independent/v2/dist/';
 const films = fs.readdirSync('.').filter(name => /^\d.*\.json$/.test(name))
   .map(name => JSON.parse(fs.readFileSync(name, 'utf8')));
-function version(name, read) {
+function version(name, read, extra=[]) {
   return {
     name,
     master: read('master.js'),
     playlist: read('playlist.js'),
-    captions: films.map(f => read(f.slug + '.caption.js')),
+    captions: [...films.map(f => f.slug), ...extra].map(slug => read(slug + '.caption.js')),
   };
 }
-const previous = version('Playback fix', file => git(pinned, base + file));
-const rebuilt = version('Stateless', file => fs.readFileSync('dist/' + file, 'utf8'));
+const current = version('Stateless', file => fs.readFileSync('dist/' + file, 'utf8'));
+const previous = stage ? current : version('Playback fix', file => git(pinned, base + file));
+const rebuilt = stage ? version('Batch', file => fs.readFileSync(path.join(stage, 'preview', file), 'utf8'),
+  fs.readdirSync(path.join(stage, 'inputs')).filter(x => x.endsWith('.json')).map(x => x.slice(0,-5))) : current;
 const versions = [previous, rebuilt];
 const playlistRoot = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/';
 const utsUrl = 'https://uts-api.itunes.apple.com/uts/v2/home';
@@ -186,4 +190,4 @@ for (const [i, f] of films.entries()) {
     else numbered++;
   }
 }
-console.log('Compared to playback fix: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');
+console.log('Compared to ' + previous.name + ': ' + numbered + ' numbered segments and ' + tails + ' tail entries.');

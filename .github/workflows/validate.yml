@@ -25,6 +25,7 @@ jobs:
           node independent/v2/test.cjs
           node independent/v2/regression.cjs
           python -X utf8 -B independent/v2/test_ingest.py
+          python -X utf8 -B independent/v2/test_prepare.py
           python -X utf8 -B independent/v2/audit.py
           node independent/v2/benchmark.cjs
           python -X utf8 -B independent/v2/package.py
