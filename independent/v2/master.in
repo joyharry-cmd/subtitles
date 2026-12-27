@@ -82,7 +82,7 @@ function quoted(value) {
 
 function addSubtitles(lines, slug) {
   const groups = Object.create(null), subtitlePaths = Object.create(null);
-  const missing = [];
+  const missing = [], seen = new Set(), reserved = new Set();
   let at = -1, identity = 0, existing = false;
   for (let i = 1; i < lines.length; i++) {
     const tag = /^#EXT-X-(STREAM-INF|MEDIA|SESSION-DATA):/.exec(lines[i]);
@@ -90,7 +90,8 @@ function addSubtitles(lines, slug) {
     const f = trackAttrs(lines[i].slice(tag[0].length));
     const path = quoted(f['PATHWAY-ID']);
     if (tag[1] === 'STREAM-INF') {
-      if (!pathways.includes(path) || !lines[i + 1] || lines[i + 1][0] === '#') return;
+      if (('PATHWAY-ID' in f && !pathways.includes(path)) || !lines[i + 1] || lines[i + 1][0] === '#') return;
+      seen.add(path);
       if (at < 0) at = i;
       const group = quoted(f.SUBTITLES);
       if (!group) {
@@ -102,9 +103,10 @@ function addSubtitles(lines, slug) {
       }
     } else if (tag[1] === 'MEDIA') {
       if (f.TYPE === null) return;
+      const group = quoted(f['GROUP-ID']);
+      if (group) reserved.add(group);
       if (f.TYPE !== 'SUBTITLES') continue;
       if (at < 0) at = i;
-      const group = quoted(f['GROUP-ID']);
       const language = quoted(f.LANGUAGE);
       if (!group || /[\x00-\x1f\x7f]/.test(group) ||
           ('PATHWAY-ID' in f && !pathways.includes(path)) || ('LANGUAGE' in f && !language)) return;
@@ -119,13 +121,34 @@ function addSubtitles(lines, slug) {
       }
     }
   }
-  if (identity !== 1 || existing || new Set(Object.values(groups)).size !== pathways.length ||
-      !pathways.every(path => groups[path] in subtitlePaths &&
-        (!subtitlePaths[groups[path]] || subtitlePaths[groups[path]] === path))) return;
+  if (identity !== 1 || existing || !seen.size || (seen.has('') && seen.size > 1)) return;
+  const active = seen.has('') ? [''] : pathways.filter(path => seen.has(path));
+  // Honor every explicit association. A broken or ambiguous reference is not a missing group.
+  const linked = Object.values(groups);
+  if (new Set(linked).size !== linked.length || !Object.entries(groups).every(([path, group]) =>
+      group in subtitlePaths && (!subtitlePaths[group] || subtitlePaths[group] === path))) return;
 
-  const additions = pathways.map(path => '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="' + groups[path] +
+  for (const path of active) {
+    if (groups[path]) continue;
+    // Reuse an unambiguous native group for this pathway, otherwise create a separate one.
+    const candidates = Object.keys(subtitlePaths).filter(group =>
+      subtitlePaths[group] === path && !linked.includes(group));
+    if (candidates.length === 1) {
+      groups[path] = candidates[0];
+    } else {
+      const base = 'itunes-zh-hans-' + (path || 'default');
+      let group = base, suffix = 0;
+      while (reserved.has(group)) group = base + '-' + (++suffix);
+      groups[path] = group;
+      reserved.add(group);
+    }
+    linked.push(groups[path]);
+  }
+
+  const additions = active.map(path => '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="' + groups[path] +
     '",LANGUAGE="zh-Hans",NAME="简体中文",AUTOSELECT=YES,DEFAULT=NO,FORCED=NO,ASSOC-LANGUAGE="zh"' +
-    ',STABLE-RENDITION-ID="' + slug + '-zh-hans-' + rev + '",PATHWAY-ID="' + path + '",URI="' +
+    ',STABLE-RENDITION-ID="' + slug + '-zh-hans-' + rev + '"' +
+    (path ? ',PATHWAY-ID="' + path + '"' : '') + ',URI="' +
     captionRoot + slug + '/index.m3u8?rev=' + rev + '"');
   for (const {i, path} of missing) lines[i] += ',SUBTITLES="' + groups[path] + '"';
   lines.splice(at, 0, ...additions);

@@ -65,6 +65,68 @@ for(const file of inputs){
  const added=output.filter(l=>l.includes('LANGUAGE="zh-Hans"'));
  assert.equal(added.length,3);
  const playlist=added[0].match(/URI="([^"]+)"/)[1];
+ // Simulate native embedded English CC with no SUBTITLES association.
+ const cc=pathways=>pathways.flatMap(p=>[
+   '#EXT-X-MEDIA:TYPE=CLOSED-CAPTIONS,GROUP-ID="cc'+p+'",LANGUAGE="en",NAME="English CC",INSTREAM-ID="CC1",DEFAULT=YES,AUTOSELECT=YES',
+   ...[1,2].flatMap(n=>['#EXT-X-STREAM-INF:BANDWIDTH='+n+',PATHWAY-ID="'+p+'",CLOSED-CAPTIONS="cc'+p+'"','https://example.invalid/'+p+'/'+n])
+ ]);
+ const masterHeader=master.split('\n').slice(0,3);
+ const paths=['ap','fa','ak'];
+ const ccOnly=[...masterHeader,...cc(paths)].join('\n');
+ function checkGroups(native, expected, created){
+  const out=run(hlsUrl,null,native).body;
+  const result=out.split('\n'), additions=result.filter(l=>l.startsWith('#EXT-X-MEDIA:TYPE=SUBTITLES')&&l.includes('LANGUAGE="zh-Hans"'));
+  assert.equal(additions.length, expected.length, f.slug);
+  const field=(l,k)=>l.match(new RegExp('(?:^|,)'+k+'="([^"]+)"'))?.[1];
+  const groups=new Map(additions.map(l=>[field(l,'GROUP-ID'),l]));
+  assert.equal(groups.size,expected.length);
+  assert.deepEqual(additions.map(l=>field(l,'PATHWAY-ID')||''), expected);
+  const variants=result.filter(l=>l.startsWith('#EXT-X-STREAM-INF:'));
+  for(const line of variants){
+   const id=field(line,'SUBTITLES'),p=field(line,'PATHWAY-ID')||'';
+   assert(groups.has(id),line);
+   assert.equal(field(groups.get(id),'PATHWAY-ID')||'',p);
+   assert.equal(field(groups.get(id),'URI'),playlist);
+  }
+  const original=native.split('\n');
+  const outputNative=result.filter(l=>!additions.includes(l));
+  assert.equal(outputNative.length,original.length);
+  for(const [i,line] of original.entries()){
+   if(line.startsWith('#EXT-X-STREAM-INF:')&&!line.includes(',SUBTITLES=')){
+    assert.equal(outputNative[i].replace(/,SUBTITLES="[^"]+"$/,''),line);
+    if(created)assert.match(field(outputNative[i],'SUBTITLES'),/^itunes-zh-hans-/);
+   }else assert.equal(outputNative[i],line);
+  }
+  assert.equal(run(hlsUrl,null,out).body,out,'idempotence');
+  for(const l of additions)assert.equal(run(field(l,'URI')).status,200);
+  return out;
+ }
+ checkGroups(ccOnly,paths,true);
+ // Still supports a single pathway (and standard HLS without any PATHWAY-ID).
+ checkGroups([...masterHeader,...cc(['fa'])].join('\n'),['fa'],true);
+ checkGroups([...masterHeader,...cc(['ap'])].join('\n').replaceAll(',PATHWAY-ID="ap"',''),[''],true);
+ // Existing audio/CC identifiers cannot collide with generated group IDs.
+ const collision=ccOnly.replaceAll('ccap','itunes-zh-hans-ap');
+ assert.match(checkGroups(collision,paths,true),/GROUP-ID="itunes-zh-hans-ap-1"/);
+ // Mixed native groups and absent groups. Retain the native group in ap, create others.
+ const subAp='#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="original-ap",LANGUAGE="en",PATHWAY-ID="ap",URI="https://example.invalid/english.m3u8"';
+ const mixed=[...masterHeader,subAp,...cc(paths)].join('\n').replace('PATHWAY-ID="ap",CLOSED-CAPTIONS="ccap"','PATHWAY-ID="ap",CLOSED-CAPTIONS="ccap",SUBTITLES="original-ap"');
+ const mixedResult=checkGroups(mixed,paths,false);
+ assert.equal(mixedResult.split('\n').filter(l=>l.startsWith('#EXT-X-STREAM-INF:')&&l.includes('SUBTITLES="original-ap"')).length,2);
+ // If a unique native group is declared but not referenced, it is safe to reuse.
+ const unlinked=[...masterHeader,subAp,...cc(paths)].join('\n');
+ assert.match(checkGroups(unlinked,paths,false),/GROUP-ID="original-ap",LANGUAGE="zh-Hans"/);
+ // A true absence differs from a dangling, duplicate, or malformed reference.
+ for(const invalid of [
+  ccOnly.replace(f.asset,'0'),ccOnly.replace(masterHeader[1],'# identity missing'),
+  ccOnly.replace(masterHeader[1],masterHeader[1]+'\n'+masterHeader[1]),
+  ccOnly.replace('CLOSED-CAPTIONS="ccap"','CLOSED-CAPTIONS="ccap",SUBTITLES="absent"'),
+  ccOnly.replace('CLOSED-CAPTIONS="ccap"','CLOSED-CAPTIONS="ccap",SUBTITLES=""'),
+  ccOnly.replace('CLOSED-CAPTIONS="ccap"','CLOSED-CAPTIONS="ccap",SUBTITLES="x",SUBTITLES="x"'),
+  ccOnly.replace('PATHWAY-ID="ap"','PATHWAY-ID="unknown"'),
+  ccOnly.replace(',PATHWAY-ID="ap"','')
+ ])assert.equal(run(hlsUrl,null,invalid).body,invalid);
+
  assert(!playlist.includes('src='));
  const lines = run(playlist).body.trim().split('\n');
  const duration = f.timeline.filter(tag => tag.startsWith('#EXTINF:'))
@@ -103,5 +165,5 @@ for(const file of inputs){
  for (const old of ['0', 'empty', '999']) {
    assert(!rules.some(rule => rule.pattern.test(full.replace('/full.', '/' + old + '.'))));
  }
- console.log(f.slug, duration / 1e6, 'seconds,', cues.length, 'cues,', source.length - cues.length, 'duplicates removed');
+ console.log(f.slug, duration / 1e6, 'seconds,', cues.length, 'cues,', source.length - cues.length, 'duplicates removed; CC / mixed / no-path cases OK');
 }
