@@ -140,13 +140,16 @@ def main():
         save(args.out, rows)
 
 
+def manifest_bytes(rows):
+    manifest = [dict(old=old, old_sha256=digest(before), key=key,
+                     sha256=digest(data), size=len(data)) for old, before, key, data in rows]
+    return (json.dumps(manifest, indent=2)+'\n').encode()
+
+
 def save(out, rows):
-    manifest = []
-    for old, before, key, data in rows:
+    for _, _, key, data in rows:
         write(out/'objects'/key, data)
-        manifest.append(dict(old=old, old_sha256=digest(before), key=key,
-                             sha256=digest(data), size=len(data)))
-    write(out/'upload.json', (json.dumps(manifest, indent=2)+'\n').encode())
+    write(out/'upload.json', manifest_bytes(rows))
     print('Prepared', len(rows), 'objects. No uploads.')
 
 

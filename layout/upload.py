@@ -46,6 +46,10 @@ def plan(root, origin, checksum=None):
     return rows
 
 
+class Forbidden(ValueError):
+    """An anonymous 403 supplies no evidence of absence."""
+
+
 def public_get(url, size):
     parts = urlsplit(url)
     require(parts.scheme == 'https' and not parts.query and not parts.fragment, 'invalid URL')
@@ -53,6 +57,8 @@ def public_get(url, size):
     try:
         connection.request('GET', parts.path)
         response = connection.getresponse()
+        if response.status == 403:
+            raise Forbidden('anonymous access denied')
         if response.status == 404:
             return None
         require(response.status == 200, 'public GET failed')
@@ -61,35 +67,68 @@ def public_get(url, size):
         connection.close()
 
 
-def transfer(rows, origin, *, execute=False, provider=None, get=public_get):
+def confirm_missing(client, bucket, key):
+    from qcloud_cos.cos_exception import CosServiceError
+
+    try:
+        client.head_object(Bucket=bucket, Key=key)
+    except CosServiceError as exc:
+        if exc.get_status_code() == 404 and exc.get_error_code() in ('NoSuchResource', 'NoSuchKey'):
+            return
+        raise ValueError('authenticated HEAD inconclusive') from None
+    raise ValueError('existing non-public object')
+
+
+def transfer(rows, origin, *, execute=False, provider=None, get=public_get,
+             allow_public_read_copy=False, reviewed_sha256=None):
     if not execute:
         print('Dry run:', len(rows), 'verified local objects. No network or provider access.')
         return
     require(callable(provider), 'local provider required')
+    if allow_public_read_copy:
+        # Bind consent to the exact canonical v1 manifest, including ordering and both byte hashes.
+        require(pkg.digest(pkg.manifest_bytes(rows)) == reviewed_sha256,
+                'manifest digest mismatch')
     bucket = urlsplit(origin).hostname.split('.')[0]
-    pending = set()
-    # No credentials are loaded until every public source and destination has been checked.
-    for old, before, key, data in rows:
+    client = None
+
+    def authorized_client():
+        nonlocal client
+        if client is None:
+            client = provider()
+            state = client.get_bucket_versioning(Bucket=bucket)
+            require(state in ({}, {'VersioningConfiguration': None},
+                              {'VersioningConfiguration': ''}), 'versioning unknown or configured')
+        return client
+
+    def destination(key, size):
+        try:
+            return get(origin+'/'+key, size)
+        except Forbidden:
+            if not allow_public_read_copy:
+                raise
+            confirm_missing(authorized_client(), bucket, key)
+            return None
+
+    # Complete the entire anonymous source check before any provider invocation.
+    for old, before, _, _ in rows:
         source = origin+'/'+old if old.startswith('release/') else pkg.RAW+old
         require(get(source, len(before)) == before, 'source not public or changed')
-        remote = get(origin+'/'+key, len(data))
+    pending = set()
+    for _, _, key, data in rows:
+        remote = destination(key, len(data))
         require(remote is None or remote == data, 'destination conflict')
         if remote is None:
             pending.add(key)
-    client = None
+    options = {'ACL': 'public-read'} if allow_public_read_copy else {}
     for _, _, key, data in rows:
-        url = origin+'/'+key
-        remote = get(url, len(data))
+        remote = destination(key, len(data))
         if remote is None:
             require(key in pending, 'destination disappeared')
-            if client is None:
-                client = provider()
-                state = client.get_bucket_versioning(Bucket=bucket)
-                require(state in ({}, {'VersioningConfiguration': None},
-                                  {'VersioningConfiguration': ''}), 'versioning unknown or configured')
-            client.put_object(Bucket=bucket, Key=key, Body=data, EnableMD5=True,
-                              ForbidOverwrite='true')
-            remote = get(url, len(data))
+            authorized_client().put_object(Bucket=bucket, Key=key, Body=data, EnableMD5=True,
+                                           ForbidOverwrite='true', **options)
+            # Never use authenticated reads to certify publication.
+            remote = get(origin+'/'+key, len(data))
         require(remote == data, 'public read-back mismatch')
         print('Verified', key, pkg.digest(data))
 
@@ -101,6 +140,8 @@ def main():
     parser.add_argument('--sha256')
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--provider', type=Path)
+    parser.add_argument('--allow-public-read-copy', action='store_true',
+                        help='Confirm authorization to create public-read copies of this reviewed manifest only')
     args = parser.parse_args()
     if args.execute:
         require(args.provider and args.sha256 and re.fullmatch('[0-9a-f]{64}', args.sha256),
@@ -112,6 +153,7 @@ def main():
     rows = plan(args.package, args.origin, args.sha256)
     logging.disable(logging.CRITICAL)
     transfer(rows, args.origin, execute=args.execute,
+             allow_public_read_copy=args.allow_public_read_copy, reviewed_sha256=args.sha256,
              provider=lambda: runpy.run_path(str(script))['get_client']())
 
 
@@ -120,10 +162,11 @@ if __name__ == '__main__':
         main()
     except Exception as exc:
         # SDK exceptions can contain signed request details. Never print them.
-        message = str(exc) if type(exc) is ValueError and str(exc) in {
+        message = str(exc) if type(exc) in (ValueError, Forbidden) and str(exc) in {
             'manifest digest mismatch', 'unexpected manifest entry', 'corrupt object',
             'destination conflict', 'public read-back mismatch', 'source not public or changed',
             'versioning unknown or configured', 'public GET failed',
             'execution requires trusted provider and reviewed manifest digest',
+            'anonymous access denied', 'existing non-public object', 'authenticated HEAD inconclusive',
             'external provider required'} else 'check inputs, Git history, SDK and network'
         raise SystemExit('Stopped: '+message+'. Recheck public bytes before resuming.') from None
