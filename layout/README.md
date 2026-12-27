@@ -6,3 +6,24 @@
 * independent 新增独立简中轨。公共模板 independent/v2/master.in，编译器 independent/v2/build.py。三份基础输入 independent/v2/<slug>.json，增量 independent/single-62/inputs/<slug>.json，额外资源 independent/single-62/<slug>.config.json。python -X utf8 -B independent/single-62/verify.py 在临时目录复编对照 dist/independent-unified.module 和固定脚本。v2 默认三片包不能替代 62 配置包。CC 修复待真机。
 * layout/catalog.json 是源文件索引，保留原路径为唯一可编辑来源。python layout/package.py 在独立输出目录装配已发布快照，不能直接发布工作树。后续工厂新批次应另存输入与产物，先锁定脚本提交再固定模块提交。
 * COS 对象键 release/v1/<mode>/<模块提交完整40位>/，下设 <mode>.module、common/master.js、common/playlist.js、movies/<slug>/caption.js。公共脚本仅 independent 使用。版本对应冻结模块和依赖清单，任何变化必须新版本。仅替换 script-path，逐字节保留其他内容。各模式单独启用，切换时先停旧模块。回滚选用原订阅或前一已验版本，禁止改写旧键。历史实验继续保留。
+
+## 装配和交接
+
+在完整克隆的仓库根目录执行，COS_ORIGIN 由本机传入现有公开桶的 HTTPS 源站（无尾斜线、路径、签名或查询参数）。工具只接受已核对的原站。使用 Python UTF-8 和 Git 原始 blob，建议关闭 checkout 的自动换行转换。
+
+```sh
+python -X utf8 -B layout/package.py --origin "$COS_ORIGIN" --verify old --out ../dual-v1
+python -m unittest discover -s tests -p test_dual_layout.py
+# 仅在新对象上传后执行
+python -X utf8 -B layout/package.py --origin "$COS_ORIGIN" --verify new
+```
+
+PowerShell 把 "$COS_ORIGIN" 改为 "$env:COS_ORIGIN"。可追加 --mode replacement 或 --mode independent 分开操作。省略 --verify old 即可离线装配。输出目录必须尚不存在，sources 是仅供本地查阅的完整源文件视图，无论选哪一模式都不上传。objects 是两个隔离版本，upload.json 逐项列出旧键、旧哈希、新键、新哈希和字节数。releases/*.json 固定 Git 脚本和旧 COS 映射，replacement 的 scripts 插入顺序对应原 COS 规则，禁止按键排序。测试用相对路径哈希，实际装配同时检查原始模块完整哈希。
+
+本机发布程序仅遍历 upload.json，校验 objects/<key> 长度和 SHA-256，使用已有授权和服务端禁止覆盖的单对象 PUT。无法保证禁止覆盖时停止。已存在的对象仅在公开 GET 200 且字节一致时跳过，冲突即停。先传脚本并逐个公开 GET 对照，再传对应模块，最后执行 --verify new。失败后按同一清单重跑，禁止递归同步、删除、改 ACL 或改固定订阅。云端工具只有读和本地装配能力。清单不代表已上线。
+
+## 兼容清点
+
+* 固定 release/subtitles.module 现有 63 条原轨规则，脚本位于 release/movies/。GitHub 模块与 COS 规则顺序、换行和部分文件名不同，必须从对应旧订阅还原。实验 release/tests/independent-single-62-cc-4adf1037/independent-unified-cos.module 有 65 条引用，Master 复用两次，共 64 个脚本。两者旧脚本共 127 份均与固定 Git blob 相同。
+* 64 个资源中 61 个两种模式共有，E.T. 和 Interstellar 仅原轨，Titanic 仅独立。按配置统计，不能推断实际订阅者、设备启用情况或桶内全部对象。其他实验、历史订阅与 Gitee 镜像保持原状。
+* tests/test_dual_layout.py 纳入原 Validate subtitles 工作流，检查 catalog、两份发布清单及仓库非夹具模块的固定 Git 依赖。tests/fixtures/pre-toy.module 为历史测试输入，含外部和浮动引用，禁止纳入上传。完整回归步骤见 ../.github/workflows/validate.yml，建议在一次性工作树执行，原构建器会写本地文件。

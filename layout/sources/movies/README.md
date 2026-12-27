@@ -1,0 +1,1 @@
+每部电影按 ../../catalog.json 的 slug 归档，config 指向共享资源信息，replacement 表示有原轨规则，independent 指向该版本的单段输入。装配后在本地 sources/movies/<slug>/ 查看 config.json 和可选的 independent.json。原始文件不迁移，避免维护两份输入。仅 upload.json 中的对象可用于分发。

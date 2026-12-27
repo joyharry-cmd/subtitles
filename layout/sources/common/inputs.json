@@ -1,0 +1,4 @@
+{
+  "replacement": ["tools/build.py", "shadowrocket/subtitles.module"],
+  "independent": ["independent/v2/build.py", "independent/v2/master.in", "independent/single-62/verify.py"]
+}
