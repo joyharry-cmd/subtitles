@@ -8,38 +8,57 @@ const {performance} = require('node:perf_hooks');
 process.chdir(__dirname);
 
 const git = (ref, file) => cp.execFileSync('git', ['show', ref + ':' + file], {encoding: 'utf8'});
-const pinned = 'd4bed16cd52d4e9f5144b5044d449da3b74cbf6e';
+// Script commit referenced by the device-tested playback repair module (d1e15bb).
+const pinned = '345eb7a65cfc006f19957ee0ecc1a21f38f54ffc';
 const base = 'independent/v2/dist/';
 const films = fs.readdirSync('.').filter(name => /^\d.*\.json$/.test(name))
   .map(name => JSON.parse(fs.readFileSync(name, 'utf8')));
-const previous = {name: 'Pinned', master: git(pinned, base + 'master.js'), playlist: git(pinned, base + 'playlist.js')};
-const rebuilt = {name: 'Rebuilt', master: fs.readFileSync('dist/master.js', 'utf8'),
-  playlist: fs.readFileSync('dist/playlist.js', 'utf8')};
+function version(name, read) {
+  return {
+    name,
+    master: read('master.js'),
+    playlist: read('playlist.js'),
+    captions: films.map(f => read(f.slug + '.caption.js')),
+  };
+}
+const previous = version('Playback fix', file => git(pinned, base + file));
+const rebuilt = version('Stateless', file => fs.readFileSync('dist/' + file, 'utf8'));
 const versions = [previous, rebuilt];
 const playlistRoot = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/';
 const utsUrl = 'https://uts-api.itunes.apple.com/uts/v2/home';
 
 function runner(code, url, response, upstream) {
   const script = new vm.Script(code);
-  let result, requests = 0, stores = 0;
+  let result, requestedUrl, requests = 0, stores = 0, completions = 0;
   const context = vm.createContext({
     URL, $request: {url, method: 'GET'}, $response: response,
-    $done: value => { result = value.response || value; },
-    $httpClient: {get: (_, callback) => {
+    $done: value => {
+      completions++;
+      result = value.response || value;
+    },
+    $httpClient: {get: (options, callback) => {
       requests++;
+      requestedUrl = options.url;
       callback(null, {status: 200}, upstream);
     }},
     $persistentStore: {read: () => { stores++; }, write: () => { stores++; }},
   });
   return {
     run: () => script.runInContext(context),
-    check: (expectedRequests, check) => {
-      requests = stores = 0;
+    check: (expectedUrl, check) => {
       script.runInContext(context);
-      assert.equal(requests, expectedRequests);
+      assert.equal(completions, 1);
+      assert.equal(requests, expectedUrl ? 1 : 0);
+      assert.equal(requestedUrl, expectedUrl);
       assert.equal(stores, 0);
       check(result);
       return result;
+    },
+    counts: operations => {
+      assert.equal(completions, operations);
+      assert.equal(stores, 0);
+      assert.equal(requests, upstream ? operations : 0);
+      return [requests / operations, stores / operations];
     },
   };
 }
@@ -71,39 +90,61 @@ const master = ['#EXTM3U', '#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.a
   '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://example/key"', ...variants].join('\n');
 
 const warmup = 150, batches = 31;
-const measure = [{name: 'UTS 3 films', body: small, repeats: 250}, {name: 'UTS large hit', body: large, repeats: 60},
-  {name: 'UTS large miss', body: other, repeats: 100}, {name: 'Master 36 variants', body: master, repeats: 80},
-  {name: 'Playlist', repeats: 2000}];
+const client = '&client=example&supportsInterstitials=YES&useInterstitialForFirstPlaySequenceItem=0';
+const measure = [
+  {name: 'UTS 3 films', body: small, repeats: 250},
+  {name: 'UTS large hit', body: large, repeats: 60},
+  {name: 'UTS large miss', body: other, repeats: 100},
+  {name: 'Master 36 variants', body: master, repeats: 80},
+  {name: 'Master + params', body: master, extra: client, repeats: 80},
+  {name: 'Playlist', repeats: 2000},
+  {name: 'Playlist + params', extra: client, repeats: 1000},
+  {name: 'Caption', repeats: 2000},
+  {name: 'Caption + params', extra: client, repeats: 1000},
+];
 console.log(JSON.stringify({node: process.version, os: os.platform(), cpu: os.cpus()[0].model,
   warmup, batches, fixtures: measure.map(x => ({name: x.name, bytes: Buffer.byteLength(x.body || ''), repeats: x.repeats}))}));
-console.log('Version,Master.js bytes,Playlist.js bytes');
-for (const v of versions) console.log([v.name, Buffer.byteLength(v.master), Buffer.byteLength(v.playlist)].join(','));
+console.log('Version,Master.js bytes,Playlist.js bytes,All captions bytes,Total bytes');
+for (const v of versions) {
+  const sizes = [Buffer.byteLength(v.master), Buffer.byteLength(v.playlist),
+    v.captions.reduce((sum, code) => sum + Buffer.byteLength(code), 0)];
+  console.log([v.name, ...sizes, sizes.reduce((a, b) => a + b)].join(','));
+}
 
 function workload(v, item) {
   if (item.name.startsWith('UTS')) {
     const run = runner(v.master, utsUrl, {status: 200, body: item.body});
-    run.check(0, result => {
+    run.check(undefined, result => {
       if (item.body === other) return assert.equal(result.body, undefined);
       const items = JSON.parse(result.body).data.shelves[0].items;
       assert.equal(items.filter(x => x.hlsUrl.includes('/__apple_movie_master/')).length, films.length);
     });
     return run;
   }
-  const routed = runner(v.master, utsUrl, {status: 200, body: small}).check(0, () => {});
+  const routed = runner(v.master, utsUrl, {status: 200, body: small}).check(undefined, () => {});
   const masterUrl = JSON.parse(routed.body).data.shelves[0].items[0].hlsUrl;
-  const run = runner(v.master, masterUrl, undefined, master);
-  const output = run.check(1, r => {
+  const extra = item.extra || '';
+  const run = runner(v.master, masterUrl + extra, undefined, master);
+  const origin = source(film) + (extra ? '&useInterstitialForFirstPlaySequenceItem=0' : '');
+  const output = run.check(origin, r => {
     assert.equal(r.status, 200);
     assert.equal((r.body.match(/LANGUAGE="zh-Hans"/g) || []).length, 3);
   });
   if (item.name.startsWith('Master')) return run;
   const url = output.body.split('\n').find(l => l.includes('LANGUAGE="zh-Hans"')).match(/URI="([^"]+)"/)[1];
-  const playlist = runner(v.playlist, url);
-  playlist.check(0, r => {
+  const playlist = runner(v.playlist, url + extra);
+  const list = playlist.check(undefined, r => {
     assert.equal(r.status, 200);
     assert(r.body.endsWith('#EXT-X-ENDLIST\n'));
   });
-  return playlist;
+  if (item.name.startsWith('Playlist')) return playlist;
+  const first = list.body.split('\n').find(line => line.startsWith(playlistRoot));
+  const caption = runner(v.captions[0], first + extra);
+  caption.check(undefined, r => {
+    assert.equal(r.status, 200);
+    assert.equal(r.body, film.captions[0]);
+  });
+  return caption;
 }
 
 console.log('Workload,Version,CPU us/op,Median elapsed us/op,p95 elapsed us/op,Origin requests,Store calls');
@@ -126,24 +167,23 @@ for (const item of measure) {
     r.elapsed.sort((a, b) => a - b);
     console.log([item.name, r.name, (r.cpu / (batches * repeats)).toFixed(2),
       r.elapsed[Math.floor(batches / 2)].toFixed(2), r.elapsed[Math.ceil(batches * .95) - 1].toFixed(2),
-      item.name.startsWith('Master') ? 1 : 0, 0].join(','));
+      ...r.counts(1 + warmup + batches * repeats)].join(','));
   }
 }
 
 // Compare full generated timelines and each served WebVTT to the previous release.
 let numbered = 0, tails = 0;
-for (const f of films) {
+for (const [i, f] of films.entries()) {
   const root = playlistRoot + f.slug + '/';
-  const list = v => runner(v.playlist, root + 'index.m3u8?rev=itunes-zh-u2').check(0, r => assert.equal(r.status, 200)).body;
+  const list = v => runner(v.playlist, root + 'index.m3u8?rev=itunes-zh-u2')
+    .check(undefined, r => assert.equal(r.status, 200)).body;
   const newList = list(rebuilt);
   assert.equal(newList, list(previous));
-  const filename = f.slug + '.caption.js';
-  const oldScript = git(pinned, base + filename), newScript = fs.readFileSync('dist/' + filename, 'utf8');
   for (const url of newList.split('\n').filter(line => line.startsWith('https://'))) {
-    const caption = (code, uri) => runner(code, uri).check(0, r => assert.equal(r.status, 200)).body;
-    assert.equal(caption(newScript, url), caption(oldScript, url));
+    const caption = v => runner(v.captions[i], url).check(undefined, r => assert.equal(r.status, 200)).body;
+    assert.equal(caption(rebuilt), caption(previous));
     if (url.includes('/empty.webvtt')) tails++;
     else numbered++;
   }
 }
-console.log('Compared to pinned lightweight release: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');
+console.log('Compared to playback fix: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');

@@ -6,7 +6,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / 'dist'
 REV = 'itunes-zh-u2'
-CACHED_REVISIONS = (REV, 'itunes-zh-u1', 'itunes-zh-v2', 'itunes-zh-v1', 'coco-d1', 'coco-d2')
 MODULE = 'independent-unified.module'
 BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
@@ -82,31 +81,35 @@ def timeline(tags, parts, slug):
     return '\n'.join(lines+['#EXT-X-ENDLIST',''])
 
 
-def responder(data, mime, caption_slug=None, caption_count=0):
-    alias = ''
-    if caption_slug:
-        name = re.escape(caption_slug.split('-', 1)[1])
-        alias = rf"""
- if (/^coco-d[12]$/.test(versions[0])) {{
-  path=path.replace(/\/{name}-([0-9]+)\.webvtt$/, '/$1.webvtt')
-           .replace(/\/{caption_count}\.webvtt$/, '/empty.webvtt');
- }}"""
-    return """(function(){
-const table=%s;
-const url=$request.url||'';
-const get=key=>Object.prototype.hasOwnProperty.call(table,key)?table[key]:null;
-function cached(){
- const at=url.indexOf('?');
- if(at<0||url.includes('#'))return null;
- const versions=new URL(url).searchParams.getAll('rev');
- if(versions.length!==1||!%s.includes(versions[0]))return null;
- let path=url.slice(0,at);%s
- return get(path+'?rev=%s');
+def responder(root, suffix, data, mime):
+    """Index local bodies by slug or segment number, with a single current revision."""
+    return """(function () {
+'use strict';
+const root = '%s';
+const suffix = '%s';
+const rev = '%s';
+const table = %s;
+
+function lookup(url) {
+  if ($request.method !== 'GET' || !url.startsWith(root) || url.includes('#')) return null;
+  const at = url.indexOf('?');
+  if (at < 0 || !url.endsWith(suffix, at)) return null;
+  if (url.slice(at + 1) !== 'rev=' + rev) {
+    const versions = new URL(url).searchParams.getAll('rev');
+    if (versions.length !== 1 || versions[0] !== rev) return null;
+  }
+  const key = url.slice(root.length, at - suffix.length);
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
 }
-const body=$request.method==='GET'?(get(url)||cached()):null;
-$done({response:{status:body?200:404,headers:{'Content-Type':'%s','Cache-Control':'private, no-store'},body:body||''}});
+
+const body = lookup($request.url || '');
+$done({response: {
+  status: body ? 200 : 404,
+  headers: {'Content-Type': '%s', 'Cache-Control': 'private, no-store'},
+  body: body || ''
+}});
 })();
-""" % (json.dumps(data, ensure_ascii=False), json.dumps(CACHED_REVISIONS), alias, REV, mime)
+""" % (root, suffix, REV, json.dumps(data, ensure_ascii=False, separators=(',', ':')), mime)
 
 
 def build(ref, extra=(), out=OUT):
@@ -126,12 +129,11 @@ def build(ref, extra=(), out=OUT):
         purchase = film['program']+':'+film['asset']
         assert purchase not in purchases
         parts = film['captions']
-        root = BASE+slug+'/'
-        playlists[root+'index.m3u8?rev='+REV] = timeline(film['timeline'],parts,slug)
-        table = {root+str(i)+'.webvtt?rev='+REV:v for i,v in enumerate(parts)}
-        table[root+'empty.webvtt?rev='+REV] = HEADER
-        name = slug+'.caption.js'
-        captions[name] = responder(table,'text/vtt; charset=utf-8',slug,len(parts))
+        playlists[slug] = timeline(film['timeline'], parts, slug)
+        table = dict(enumerate(parts))
+        table['empty'] = HEADER
+        name = f'{slug}.caption.js'
+        captions[name] = responder(f'{BASE}{slug}/', '.webvtt', table, 'text/vtt; charset=utf-8')
         purchases[purchase] = slug
         assets[slug] = film['asset']
         print(slug,len(parts),sum(x.count('-->') for x in parts))
@@ -154,14 +156,13 @@ def build(ref, extra=(), out=OUT):
                       f'pattern={pattern},requires-body={body},timeout={timeout},script-path={prefix}{script}')
     for slug, script in zip(assets, captions, strict=True):
         module.append(f'iTunes.Movie.{slug}.zh-Hans.Independent.Caption.request = type=http-request,engine=webview,'
-                      rf'pattern=^{hls}__apple_movie_zh\/{slug}\/(?:[0-9]+|empty|{re.escape(slug.split("-",1)[1])}-[0-9]+)\.webvtt\?[^#]+$'
+                      rf'pattern=^{hls}__apple_movie_zh\/{slug}\/(?:[0-9]+|empty)\.webvtt\?[^#]+$'
                       f',requires-body=0,timeout=15,script-path={prefix}{script}')
     module += ['[MITM]', 'hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com', '']
     files = {
         **captions,
-        'master.js': template.replace('__FILMS__',catalog).replace('__REV__',REV)
-                             .replace('__CACHED_REVISIONS__',json.dumps(CACHED_REVISIONS)),
-        'playlist.js': responder(playlists,'application/vnd.apple.mpegurl'),
+        'master.js': template.replace('__FILMS__', catalog).replace('__REV__', REV),
+        'playlist.js': responder(BASE, '/index.m3u8', playlists, 'application/vnd.apple.mpegurl'),
         MODULE: '\n'.join(module),
     }
     out.mkdir(exist_ok=True)

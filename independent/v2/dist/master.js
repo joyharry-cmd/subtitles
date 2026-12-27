@@ -2,8 +2,6 @@
 'use strict';
 const catalog = {"purchases":{"527204996:270007336":"1995-braveheart","1362880914:1307301491":"2017-coco","529868770:1656921428":"2022-the-menu"},"assets":{"1995-braveheart":"270007336","2017-coco":"1307301491","2022-the-menu":"1656921428"}};
 const rev = 'itunes-zh-u2';
-const cachedRevisions = ["itunes-zh-u2", "itunes-zh-u1", "itunes-zh-v2", "itunes-zh-v1", "coco-d1", "coco-d2"];
-const cachedRouteKeys = {'coco-d1': 'Coco.Store.D1.routes', 'coco-d2': 'Coco.Store.D2.routes'};
 const host = 'https://hls-amt.itunes.apple.com';
 const masterRoot = host + '/__apple_movie_master/';
 const captionRoot = host + '/__apple_movie_zh/';
@@ -42,27 +40,6 @@ function purchaseSlug(params) {
   const asset = params.a || params.mainAssetAdamId;
   if (!/^\d+$/.test(params.id || '') || !/^\d+$/.test(asset || '')) return undefined;
   return catalog.purchases[params.id + ':' + asset];
-}
-
-function oldPurchase(revision, slug, token) {
-  const key = cachedRouteKeys[revision] || (revision === 'itunes-zh-v1' && 'Store.Tracks.' + slug);
-  if (!key) return null;
-  try {
-    const stored = $persistentStore.read(key) || '';
-    if (!stored || stored.length > 4194304) return null;
-    const rows = JSON.parse(stored);
-    if (!Array.isArray(rows) || rows.length > 64) return null;
-    const now = Date.now();
-    const matches = rows.filter(row => row && row.id === token &&
-      typeof row.ts === 'number' && row.ts <= now && now - row.ts < 10800000);
-    return matches.length === 1 ? matches[0].src : null;
-  } catch (_) {
-    return null;
-  }
-}
-
-function diagnostic(code, status) {
-  try { console.log('[Independent.Playback] ' + code + (status ? ' ' + status : '')); } catch (_) {}
 }
 
 function uts(response) {
@@ -152,7 +129,6 @@ function addSubtitles(lines, slug) {
     captionRoot + slug + '/index.m3u8?rev=' + rev + '"');
   for (const {i, path} of missing) lines[i] += ',SUBTITLES="' + groups[path] + '"';
   lines.splice(at, 0, ...additions);
-  return true;
 }
 
 function rebase(lines, source) {
@@ -183,19 +159,17 @@ function master(slug, query) {
       'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff'
     }}});
   }
-  function fail(code, status = 502, upstream) {
-    if (completed) return;
-    diagnostic(code, upstream || status);
-    send(status, status === 410 ? 'Cached playback expired. Reopen Apple TV and select the title again.' : 'Master unavailable');
+  function fail(status = 502) {
+    send(status, 'Master unavailable');
   }
-  const q = queryParams(query);
-  if ($request.method !== 'GET' || !q || !cachedRevisions.includes(q.rev)) return fail('bridge_query', 400);
-  const opaque = /^[a-f0-9]{32}$/.test(q.src || '');
-  let source = opaque ? oldPurchase(q.rev, slug, q.src) : q.src;
-  if (opaque && !source) return fail('cached_route_missing', 410);
-  const params = purchaseParams(source);
-  if (!params || purchaseSlug(params) !== slug) return fail('bridge_source', 400);
 
+  const q = queryParams(query);
+  if ($request.method !== 'GET' || !q || q.rev !== rev) return fail(400);
+  const params = purchaseParams(q.src);
+  if (!params || purchaseSlug(params) !== slug) return fail(400);
+
+  // Preserve the original URL byte for byte. Only append missing playback flags.
+  let source = q.src;
   const flags = ['supportsInterstitials', 'useInterstitialForFirstPlaySequenceItem'];
   for (const key of flags) {
     if (!(key in params) && /^(?:true|false|0|1)$/.test(q[key])) source += '&' + key + '=' + q[key];
@@ -206,34 +180,38 @@ function master(slug, query) {
       headers[key] = value;
   }
 
-  if (typeof setTimeout === 'function') timer = setTimeout(() => fail('upstream_timeout', 504), 15000);
+  if (typeof setTimeout === 'function') timer = setTimeout(() => fail(504), 15000);
   try {
     $httpClient.get({url: source, headers, timeout: 10000, 'auto-redirect': false}, (error, response, body) => {
       if (completed) return;
-      if (error) return fail('upstream_network');
-      const status = Number(response && (response.status || response.statusCode));
-      if (status !== 200) return fail('upstream_http', 502, Number.isInteger(status) && status >= 100 && status <= 599 ? status : 0);
-      if (typeof body !== 'string' || body.length > maxBody || !/^#EXTM3U\r?\n/.test(body) ||
-          /^#EXTINF:/m.test(body) || body.includes('\x00')) return fail('upstream_manifest');
+      if (error || Number(response && (response.status || response.statusCode)) !== 200 ||
+          typeof body !== 'string' || body.length > maxBody || !/^#EXTM3U\r?\n/.test(body) ||
+          /^#EXTINF:/m.test(body) || body.includes('\x00')) return fail();
       try {
         const lines = body.split(/\r?\n/);
         rebase(lines, source);
-        let added;
-        try { added = addSubtitles(lines, slug); } catch (_) {}
-        if (!added) diagnostic('master_native');
+        try {
+          addSubtitles(lines, slug);
+        } catch (_) {
+          // Keep the rebased native tracks if subtitle metadata cannot be parsed.
+        }
         send(200, lines.join(body.includes('\r\n') ? '\r\n' : '\n'), 'application/vnd.apple.mpegurl');
       } catch (_) {
-        fail('manifest_rebase');
+        fail();
       }
     });
   } catch (_) {
-    fail('upstream_exception');
+    fail();
   }
 }
 
 if (/^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\//.test(url)) {
-  let result = {};
-  try { result = uts(typeof $response === 'undefined' ? null : $response); } catch (_) { diagnostic('uts_body'); }
+  let result;
+  try {
+    result = uts(typeof $response === 'undefined' ? null : $response);
+  } catch (_) {
+    result = {};
+  }
   return $done(result);
 }
 if (url.startsWith(masterRoot)) {

@@ -16,8 +16,9 @@ assert.equal(rules.length,3+inputs.length);
 const scripts=new Map();
 for(const {file} of rules){
  const code=read(path.join(dist,file));
- assert(!/persistentStore\.write|getRandomValues/.test(code));
- if(file!=='master.js')assert(!/persistentStore|console\.|\$httpClient/.test(code));
+ assert.doesNotMatch(code, /\$persistentStore|\$prefs\b|console\s*\.|getRandomValues|Independent\.Playback/);
+ assert.doesNotMatch(code, /coco-d[12]|itunes-zh-(?:u1|v[12])|Store\.Tracks/);
+ if(file!=='master.js')assert(!code.includes('$httpClient'));
  scripts.set(file,new vm.Script(code));
 }
 function run(url,response,upstream,method='GET'){
@@ -59,23 +60,42 @@ for(const file of inputs){
  assert.equal(added.length,3);
  const playlist=added[0].match(/URI="([^"]+)"/)[1];
  assert(!playlist.includes('src='));
- const lines=run(playlist).body.trim().split('\n');
+ const lines = run(playlist).body.trim().split('\n');
  assert.deepEqual(lines.filter(l=>l.startsWith('#')),f.timeline);
- for(const version of ['itunes-zh-u1','itunes-zh-v2','coco-d1','coco-d2']){
-  const cached=playlist.replace('itunes-zh-u2',version);
-  assert.equal(run(cached+'&extra=1').body,run(playlist).body);
+ const links = lines.filter(line => line.startsWith('https'));
+ for (const url of [playlist, links[0], links.at(-1)]) {
+  const current = run(url);
+  assert.equal(current.status, 200);
+  assert.equal(run(url + '&extra=1&supportsInterstitials=YES').body, current.body);
+  assert.equal(run(url.replace('?', '?client=1&')).body, current.body);
+  for (const bad of ['&rev=itunes-zh-u2', '&%72ev=wrong']) {
+   assert.equal(run(url + bad).status, 404);
+  }
+  assert.equal(run(url.replace('rev=', 'unused=')).status, 404);
+  for (const version of ['itunes-zh-u1', 'itunes-zh-v1', 'itunes-zh-v2', 'coco-d1', 'coco-d2']) {
+   assert.equal(run(url.replace('itunes-zh-u2', version) + '&extra=1').status, 404);
+  }
  }
- assert.equal(run(playlist+'&rev=itunes-zh-u1').status,404);
  let count=0;
- for(const link of lines.filter(l=>l.startsWith('https'))){
+ for(const link of links){
   const r=run(link);
   assert.equal(r.status,200);
   assert(r.body.startsWith('WEBVTT'));
-  if(link.includes('empty.'))assert(!r.body.includes('-->'));else count++;
+  if (link.includes('empty.')) {
+   assert(!r.body.includes('-->'));
+  } else {
+   assert(link.endsWith('/' + count + '.webvtt?rev=itunes-zh-u2'));
+   assert.equal(r.body, f.captions[count]);
+   count++;
+  }
  }
- assert.equal(run(lines[5].replace('/0.webvtt','/999.webvtt')).status,404);
- assert.equal(run(lines[5],null,null,'POST').status,404);
- const alias=lines[5].replace('/0.webvtt','/'+f.slug.split('-').slice(1).join('-')+'-0.webvtt').replace('itunes-zh-u2','coco-d1');
- assert.equal(run(alias).body,run(lines[5]).body);
+ assert.equal(count, f.captions.length);
+ const first = links[0];
+ for (const invalid of ['00', String(count), '999999999999999999999']) {
+  assert.equal(run(first.replace('/0.webvtt', '/' + invalid + '.webvtt')).status, 404);
+ }
+ assert.equal(run(first, null, null, 'POST').status, 404);
+ const alias = first.replace('/0.webvtt', '/' + f.slug.slice(5) + '-0.webvtt').replace('itunes-zh-u2', 'coco-d1');
+ assert(!rules.some(rule => rule.pattern.test(alias)));
  console.log(f.slug,count,'OK');
 }
