@@ -100,8 +100,6 @@ class ImportTest(unittest.TestCase):
             for name in ['build.py','ingest.py','master.in','test.cjs','2017-coco.json','2022-the-menu.json']:
                 shutil.copy(HERE/name,work)
             original=HERE.parents[1]
-            (root/'shadowrocket').mkdir()
-            shutil.copy(original/'shadowrocket/subtitles-independent-movies-v1.module',root/'shadowrocket')
             for folder in (original/'movies').iterdir():
                 if folder.name.lower().removeprefix('itunes-movie-') in {x[0]['slug'] for x in self.real}:
                     shutil.copytree(folder,root/'movies'/folder.name)
@@ -145,7 +143,7 @@ class ImportTest(unittest.TestCase):
                 # use the actual template but an empty base catalog
                 (root/'ok/master.in').write_bytes((HERE/'master.in').read_bytes())
                 build('LOCAL',list((root/'ok/inputs').glob('*.json')),root/'preview')
-            self.assertTrue((root/'preview/independent-v2.module').exists())
+            self.assertTrue((root/'preview/independent-unified.module').exists())
             for file in (root/'preview').iterdir():
                 self.assertNotIn('PRIVATE_CANARY',file.read_text())
 

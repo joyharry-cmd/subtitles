@@ -31,6 +31,7 @@ def read(file):
 def attrs(line):
     fields = {}
     body = line.split(':',1)[1]
+    need(body and not body.endswith(','), 'Master 属性异常或重复')
     pos = 0
     while pos < len(body):
         match = re.compile(r'([A-Z0-9-]+)=("[^"\r\n]*"|[^,"\s]+)(?:,|$)').match(body,pos)
@@ -43,7 +44,7 @@ def attrs(line):
 def catalog():
     result = {}
     for path in sorted((ROOT/'movies').glob('*/config.json')):
-        c = json.loads(path.read_text())
+        c = json.loads(path.read_text(encoding='utf-8'))
         slug = path.parent.name.lower().replace('.','').removeprefix('itunes-movie-')
         resource = c['resource']
         program, asset = resource[1:].split('_A')
@@ -78,20 +79,28 @@ def master(text,film):
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     need(lines and lines[0]=='#EXTM3U' and not any(x.startswith('#EXTINF') for x in lines),'需购买版 Master')
     ids, tracks, variants, groups = [], set(), set(), set()
+    subtitle_paths = {}
     for i,line in enumerate(lines):
         if line.startswith('#EXT-X-SESSION-DATA:'):
             a = attrs(line)
             if a.get('DATA-ID')=='com.apple.hls.feature.adam-id':
                 ids.append(a.get('VALUE'))
-        elif line.startswith('#EXT-X-MEDIA:TYPE=SUBTITLES,'):
+        elif line.startswith('#EXT-X-MEDIA:'):
             a = attrs(line)
+            if a.get('TYPE') != 'SUBTITLES':
+                continue
+            path, group = a.get('PATHWAY-ID'), a.get('GROUP-ID')
+            need(group and (not path or path in PATHS), 'Master 字幕组或路径异常')
+            if path:
+                need(subtitle_paths.setdefault(group, path) == path, 'Master 字幕组跨路径')
             if a.get('LANGUAGE')!=film['language'] or a.get('FORCED','NO')!='NO':
                 continue
             uri = a.get('URI','').split('?')[0]
             match = re.fullmatch(HOST+'('+DIR+')/('+re.escape(film['segment'][:-1])+r'_B\d+\.m3u8)',uri)
-            need(match,'Master 字幕资源或版本不符')
+            need(match and path and uri.startswith(f'https://vod-{path}-amt.tv.apple.com/'),
+                 'Master 字幕路径、资源或版本不符')
             tracks.add(match.groups())
-            groups.add((a.get('PATHWAY-ID'),a.get('GROUP-ID')))
+            groups.add((path, group))
         elif line.startswith('#EXT-X-STREAM-INF:'):
             a = attrs(line)
             need(i+1<len(lines) and not lines[i+1].startswith('#') and a.get('SUBTITLES'),'Master 缺变体或字幕组')

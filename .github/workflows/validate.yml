@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -17,3 +19,13 @@ jobs:
       - run: python tools/build.py
       - run: git diff --ignore-space-at-eol --exit-code -- shadowrocket/subtitles.module movies
       - run: node tests/verify_et.cjs
+      - name: Verify independent subtitles and pinned release
+        run: |
+          python -X utf8 -B independent/v2/build.py
+          node independent/v2/test.cjs
+          node independent/v2/regression.cjs
+          python -X utf8 -B independent/v2/test_ingest.py
+          python -X utf8 -B independent/v2/audit.py
+          node independent/v2/benchmark.cjs
+          python -X utf8 -B independent/v2/package.py
+          git diff --exit-code -- independent/v2

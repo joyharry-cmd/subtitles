@@ -1,18 +1,19 @@
-"""Offline v2 compiler. No network or edits to production files."""
+"""Offline independent subtitle compiler."""
 import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / 'dist'
-REV = 'itunes-zh-v2'
+REV = 'itunes-zh-u1'
+MODULE = 'independent-unified.module'
 BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
 
 
 def extract(folder):
     script, = folder.glob('*_zh.js')
-    text = script.read_text()
+    text = script.read_text(encoding='utf-8')
     data = json.JSONDecoder().raw_decode(re.split(r'(?:segments|parts)\s*=\s*', text, 1)[1])[0]
     return data
 
@@ -71,18 +72,20 @@ def build(ref, extra=(), out=OUT):
     if not __debug__:
         raise RuntimeError('Validation requires normal Python mode')
     assert re.fullmatch('[0-9a-f]{40}|LOCAL', ref)
-    out.mkdir(exist_ok=True)
-    films, playlists, captions = [], {}, []
+    movies, purchases, playlists, captions = {}, {}, {}, {}
     for path in sorted([*HERE.glob('[0-9]*.json'), *extra]):
-        film = json.loads(path.read_text())
+        film = json.loads(path.read_text(encoding='utf-8'))
         slug = film['slug']
         assert slug==path.stem and re.fullmatch('[a-z0-9-]+',slug)
         folder, = [p.parent for p in (ROOT/'movies').glob('*/config.json') if p.parent.name.lower().replace('.','')=='itunes-movie-'+slug]
-        cfg = json.loads((folder/'config.json').read_text())
+        cfg = json.loads((folder/'config.json').read_text(encoding='utf-8'))
         assert cfg.get('publish_authorized') is not False and cfg.get('enabled')
         if path.parent != HERE:
             assert ref=='LOCAL' and out!=OUT and cfg.get('publish_authorized') is True and cfg.get('rights_evidence')
-        assert slug not in {f['slug'] for f in films}
+        assert slug not in movies
+        assert all(re.fullmatch(r'\d+', film[key], re.ASCII) for key in ('program', 'asset'))
+        purchase = film['program']+':'+film['asset']
+        assert purchase not in purchases
         assert cfg['resource']=='P'+film['program']+'_A'+film['asset']
         assert cfg['language']==film['language']
         assert film['segment'] in cfg['rule'] and film['segment'].startswith(cfg['resource']+'_'+cfg['language']+'_subtitles')
@@ -104,23 +107,44 @@ def build(ref, extra=(), out=OUT):
         table = {root+str(i)+'.webvtt?rev='+REV:v for i,v in enumerate(parts)}
         table[root+'empty.webvtt?rev='+REV] = HEADER
         name = slug+'.caption.js'
-        (out/name).write_text(responder(table,'text/vtt; charset=utf-8'))
-        films.append(film)
-        captions.append(name)
+        captions[name] = responder(table,'text/vtt; charset=utf-8')
+        purchases[purchase] = slug
+        movies[slug] = {key: film[key] for key in ('asset', 'language', 'segment', 'directory') if key in film}
         print(slug,len(parts),sum(x.count('-->') for x in parts))
-    (out/'master.js').write_text((HERE/'master.in').read_text().replace('__FILMS__',json.dumps(films)))
-    (out/'playlist.js').write_text(responder(playlists,'application/vnd.apple.mpegurl'))
-    lines = (ROOT/'shadowrocket/subtitles-independent-movies-v1.module').read_text().splitlines()
-    rules = lines[3:6]+[lines[7].replace('2022-the-menu',f['slug']).replace('itunes-zh-v1',REV) for f in films]
+    catalog = json.dumps(dict(purchases=purchases, movies=movies), separators=(',', ':'))
+    template = (HERE/'master.in').read_text(encoding='utf-8-sig')
     prefix = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'+ref+'/independent/v2/dist/'
-    module = [lines[0]+' v2','#!desc='+', '.join(f['slug'] for f in films),lines[2]]
-    for rule,name in zip(rules,['master.js','master.js','playlist.js']+captions,strict=True):
-        rule = rule.split('script-path=')[0].replace('.Coco.', '.').replace('2017-coco|2022-the-menu|1995-braveheart|2016-finding-dory','|'.join(f['slug'] for f in films))
-        module.append(rule+'script-path='+prefix+name)
-    (out/'independent-v2.module').write_text('\n'.join(module+lines[-2:]+['']))
+    hls = r'https:\/\/hls-amt\.itunes\.apple\.com\/'
+    slugs = '(?:'+'|'.join(movies)+')'
+    rules = [
+        ('UTS.response', r'^https:\/\/uts-api\.itunes\.apple\.com\/uts\/v[123]\/', 'master.js', 30),
+        ('Master.request', rf'^{hls}__apple_movie_master\/{slugs}\/index\.m3u8(?:\?.*)?$', 'master.js', 30),
+        ('Playlist.request', rf'^{hls}__apple_movie_zh\/{slugs}\/index\.m3u8\?([^#]+)$', 'playlist.js', 10),
+    ]
+    module = ['#!name=iTunes 购买版 · 独立简中融合实验', '#!desc='+', '.join(movies), '[Script]']
+    for label, pattern, script, timeout in rules:
+        response = label.endswith('.response')
+        kind = 'response' if response else 'request'
+        body = '1,max-size=4194304' if response else '0'
+        module.append(f'iTunes.Movie.zh-Hans.Independent.{label} = type=http-{kind},engine=webview,'
+                      f'pattern={pattern},requires-body={body},timeout={timeout},script-path={prefix}{script}')
+    for slug, script in zip(movies, captions, strict=True):
+        module.append(f'iTunes.Movie.{slug}.zh-Hans.Independent.Caption.request = type=http-request,engine=webview,'
+                      rf'pattern=^{hls}__apple_movie_zh\/{slug}\/(?:[0-9]+|empty)\.webvtt\?rev={REV}$'
+                      f',requires-body=0,timeout=15,script-path={prefix}{script}')
+    module += ['[MITM]', 'hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com', '']
+    files = {
+        **captions,
+        'master.js': template.replace('__FILMS__',catalog).replace('__REV__',REV),
+        'playlist.js': responder(playlists,'application/vnd.apple.mpegurl'),
+        MODULE: '\n'.join(module),
+    }
+    out.mkdir(exist_ok=True)
+    for name, content in files.items():
+        (out/name).write_bytes(content.encode('utf-8'))
 
 
 if __name__=='__main__':
-    module = OUT/'independent-v2.module'
-    pinned = re.search(r'/subtitles/([a-f0-9]{40})/',module.read_text()) if module.exists() else None
+    module = OUT/MODULE
+    pinned = re.search(r'/subtitles/([a-f0-9]{40})/',module.read_text(encoding='utf-8')) if module.exists() else None
     build(sys.argv[1] if len(sys.argv)>1 else pinned[1] if pinned else 'LOCAL')

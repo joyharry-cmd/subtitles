@@ -4,7 +4,8 @@ from build import ROOT, HERE, HEADER, extract, timeline, responder, BASE, REV
 
 
 def historical(folder, name):
-    return subprocess.check_output(['git','show','5a0da906e6cdf3b13bcf5ed6ad1ac7dc0df0439b^:'+str(folder.relative_to(ROOT)/name)])
+    historical_path = (folder.relative_to(ROOT)/name).as_posix()
+    return subprocess.check_output(['git','show','5a0da906e6cdf3b13bcf5ed6ad1ac7dc0df0439b^:'+historical_path], cwd=ROOT)
 
 
 def private_et(folder, segment, parts):

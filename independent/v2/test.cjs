@@ -6,7 +6,9 @@ const dist=staging?path.join(staging,'preview'):'dist';
 const inputs=[__dirname,...(staging?[path.join(staging,'inputs')]:[])].flatMap(folder=>
  fs.readdirSync(folder).filter(x=>/^\d.*json$/.test(x)).map(file=>path.join(folder,file)));
 const read=f=>fs.readFileSync(f,'utf8');
-const rules=read(path.join(dist,'independent-v2.module')).split('\n').filter(x=>x.includes('script-path=')).map(line=>({
+const moduleText=read(path.join(dist,'independent-unified.module'));
+assert(moduleText.endsWith('[MITM]\nhostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com\n'));
+const rules=moduleText.split(/\r?\n/).filter(x=>x.includes('script-path=')).map(line=>({
  pattern:new RegExp(line.split('pattern=')[1].split(',requires-body')[0]),
  file:line.split('/').pop()
 }));
@@ -44,7 +46,7 @@ for(const file of inputs){
  const {hlsUrl,untouched}=JSON.parse(uts(src).body);
  assert.equal(untouched,src);
  assert.equal(new URL(hlsUrl).searchParams.get('src'),src);
- for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('v2','v1')])assert.equal(run(bad).status,400);
+ for(const bad of [hlsUrl+'&src=x',hlsUrl.replace(f.asset,'0'),hlsUrl.replace('rev=itunes-zh-u1','rev=itunes-zh-v2')])assert.equal(run(bad).status,400);
  const master=['#EXTM3U','#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.adam-id",VALUE="'+f.asset+'"',
  '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://test"',
  ...['ak','fa','ap'].flatMap(p=>[
