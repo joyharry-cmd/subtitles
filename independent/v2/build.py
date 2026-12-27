@@ -13,11 +13,15 @@ BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
 
 
+def movie_slug(path):
+    return path.parent.name.lower().replace('.', '').removeprefix('itunes-movie-')
+
+
 def movie_catalog():
     records = {}
     for path in sorted((ROOT/'movies').glob('*/config.json')):
         cfg = json.loads(path.read_text(encoding='utf-8'))
-        slug = path.parent.name.lower().replace('.', '').removeprefix('itunes-movie-')
+        slug = movie_slug(path)
         program, asset = re.fullmatch(r'P([0-9]+)_A([0-9]+)', cfg['resource']).groups()
         assert slug not in records and re.fullmatch('[a-z0-9-]+', slug)
         records[slug] = (dict(slug=slug, program=program, asset=asset, language=cfg['language']), cfg)
@@ -49,9 +53,16 @@ def ms(time):
 
 
 def timeline(tags, parts, slug):
-    assert tags[:2] == ['#EXTM3U', '#EXT-X-VERSION:7']
-    target = int(re.fullmatch(r'#EXT-X-TARGETDURATION:(\d+)', tags[2])[1])
-    assert tags[3] == '#EXT-X-PLAYLIST-TYPE:VOD' and tags[-1] == '#EXT-X-ENDLIST'
+    v3 = tags[2] == '#EXT-X-VERSION:3'
+    offset = 5 if v3 else 4
+    assert tags[0] == '#EXTM3U' and tags[-1] == '#EXT-X-ENDLIST'
+    if v3:
+        assert tags[3] == '#EXT-X-MEDIA-SEQUENCE:0'
+    else:
+        assert tags[1] == '#EXT-X-VERSION:7'
+    target = int(re.fullmatch(r'#EXT-X-TARGETDURATION:(\d+)', tags[1 if v3 else 2])[1])
+    assert tags[offset-1] == '#EXT-X-PLAYLIST-TYPE:VOD'
+    assert target == int(max(float(t[8:-1]) for t in tags[offset:] if t.startswith('#EXTINF:')) + 0.5)
     elapsed = Decimal(0)
     i = tails = 0
     unique = {}
@@ -59,7 +70,7 @@ def timeline(tags, parts, slug):
     stamp = r'\d{2,}:[0-5]\d:[0-5]\d\.\d{3}'
     timing = re.compile(rf'({stamp}) --> ({stamp})(?:[ \t].*)?')
     cut = False
-    for tag in tags[4:-1]:
+    for tag in tags[offset:-1]:
         if tag == '#EXT-X-DISCONTINUITY':
             assert i == len(parts) and not cut
             cut = True
@@ -88,7 +99,7 @@ def timeline(tags, parts, slug):
                 unique[block] = (start, end)
             i += 1
         elapsed += duration
-    assert i == len(parts) and tails and not cut and unique
+    assert i == len(parts) and (not tails if v3 else tails in (1, 2)) and not cut and unique
     assert max(end for _, end in unique.values()) <= elapsed * 1000
     # Times are already absolute. Stable sorting preserves simultaneous distinct cues.
     ordered = sorted(unique, key=lambda block: unique[block][0])

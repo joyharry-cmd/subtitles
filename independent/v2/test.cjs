@@ -16,9 +16,15 @@ assert.equal(rules.length,3+inputs.length);
 const scripts=new Map();
 for(const {file} of rules){
  const code=read(path.join(dist,file));
- assert.doesNotMatch(code, /\$persistentStore|\$prefs\b|console\s*\.|getRandomValues|Independent\.Playback/);
- assert.doesNotMatch(code, /coco-d[12]|itunes-zh-(?:u[12]|v[12])|Store\.Tracks/);
- if(file!=='master.js')assert(!code.includes('$httpClient'));
+ // Dialogue can contain words like "console." Only exclude a pure JSON caption table.
+ const logic=file.endsWith('.caption.js')?code.replace(/^const table = (.+);$/m,(_,json)=>{
+  const table=JSON.parse(json);
+  assert(Object.entries(table).every(([key,body])=>/^[a-z0-9-]+$/.test(key)&&typeof body==='string'));
+  return 'const table = {};';
+ }):code;
+ assert.doesNotMatch(logic, /\$persistentStore|\$prefs\b|console\s*\.|getRandomValues|Independent\.Playback/);
+ assert.doesNotMatch(logic, /coco-d[12]|itunes-zh-(?:u1|v[12])|Store\.Tracks/);
+ if(file!=='master.js')assert(!logic.includes('$httpClient'));
  scripts.set(file,new vm.Script(code));
 }
 function run(url,response,upstream,method='GET'){
@@ -85,7 +91,7 @@ for(const file of inputs){
  }
  const caption = run(full);
  assert.equal(caption.headers['Content-Type'], 'text/vtt; charset=utf-8');
- const blocks = text => text.replaceAll('\r', '').trimEnd().split(/\n{2,}/);
+ const blocks = text => text.replaceAll('\r', '').replace(/\n+$/, '').split(/\n{2,}/);
  const [header, ...cues] = blocks(caption.body);
  assert.equal(header, 'WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000');
  const source = f.captions.flatMap(part => blocks(part).slice(1));

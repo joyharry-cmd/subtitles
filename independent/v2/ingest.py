@@ -12,6 +12,7 @@ HOST = r'https://vod-(?:ap|ak|fa)-amt\.tv\.apple\.com/itunes-assets/'
 DIRECTORIES = r'(?:[A-Za-z0-9._~-]+/)*'
 RESOURCE = r'P[0-9]+_A[0-9]+'
 PATHS = {'ap','ak','fa'}
+PLAYLIST_SUFFIX = r'(?:_B[0-9]+(?:_[0-9]+)?)?\.m3u8'
 
 
 class Reject(Exception):
@@ -53,11 +54,12 @@ def catalog():
     return result
 
 
-def master(text,film):
+def master_track(text,film):
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     need(lines and lines[0]=='#EXTM3U' and not any(x.startswith('#EXTINF') for x in lines),'需购买版 Master')
     ids, tracks, variants, groups = [], set(), set(), set()
     subtitle_paths = {}
+    public = None
     for i,line in enumerate(lines):
         if line.startswith('#EXT-X-SESSION-DATA:'):
             a = attrs(line)
@@ -67,6 +69,7 @@ def master(text,film):
             a = attrs(line)
             if a.get('TYPE') != 'SUBTITLES':
                 continue
+            need(a.get('LANGUAGE','').lower()!='zh-hans', 'Master 已有简中')
             path, group = a.get('PATHWAY-ID'), a.get('GROUP-ID')
             need(group and (not path or path in PATHS), 'Master 字幕组或路径异常')
             if path:
@@ -74,11 +77,13 @@ def master(text,film):
             if a.get('LANGUAGE')!=film['language'] or a.get('FORCED','NO')!='NO':
                 continue
             uri = a.get('URI','').split('?')[0]
-            match = re.fullmatch(HOST+'('+DIRECTORIES+')('+segment_stem_pattern(film)+r'_B\d+\.m3u8)',uri)
+            match = re.fullmatch(HOST+'('+DIRECTORIES+')('+segment_stem_pattern(film)+PLAYLIST_SUFFIX+')',uri)
             need(match and not {'.', '..'}.intersection(match[1].split('/')) and
                  path and uri.startswith(f'https://vod-{path}-amt.tv.apple.com/'),
                  'Master 字幕路径、资源或版本不符')
             tracks.add(match.groups())
+            if uri == a['URI']:
+                public = uri
             groups.add((path, group))
         elif line.startswith('#EXT-X-STREAM-INF:'):
             a = attrs(line)
@@ -89,18 +94,23 @@ def master(text,film):
     directory,filename = tracks.pop()
     need(len(variants)==3 and {p for p,g in variants}==PATHS and len({g for p,g in variants})==3
          and variants<=groups,'Master 缺匹配的 ap/fa/ak 字幕组')
-    return directory,filename
+    return directory,filename,public
+
+
+def master(text,film):
+    return master_track(text,film)[:2]
 
 
 def media(text,film,parts,directory):
     lines = [s.strip() for s in text.splitlines() if s.strip()]
     need(not any(len(line)>16384 for line in lines),'清单行过长')
     need(len(lines)>5 and lines[-1]=='#EXT-X-ENDLIST','缺完整 VOD 或 ENDLIST')
-    need(lines[:2]==['#EXTM3U','#EXT-X-VERSION:7'] and lines[3]=='#EXT-X-PLAYLIST-TYPE:VOD',
-         '需 VERSION 7 完整 VOD')
-    tags = lines[:4]
-    index = 4
-    if lines[index]=='#EXT-X-MEDIA-SEQUENCE:0':
+    v3 = lines[2:4]==['#EXT-X-VERSION:3','#EXT-X-MEDIA-SEQUENCE:0']
+    index = 5 if v3 else 4
+    need(lines[0]=='#EXTM3U' and (v3 or lines[1]=='#EXT-X-VERSION:7')
+         and lines[index-1]=='#EXT-X-PLAYLIST-TYPE:VOD','需完整 V3 或 V7 VOD')
+    tags = lines[:index]
+    if not v3 and lines[index]=='#EXT-X-MEDIA-SEQUENCE:0':
         index += 1
     for number in range(len(parts)+2):
         if index==len(lines)-1:
@@ -117,18 +127,15 @@ def media(text,film,parts,directory):
         need(uri==name or re.fullmatch(HOST+re.escape(directory+name),uri),'资源、版本、目录、分段编号或尾段不符')
         index += 2
     need(index==len(lines)-1,'额外分段或标签')
-    peak=max(float(tag[8:-1]) for tag in tags if tag.startswith('#EXTINF:'))
-    need(tags[2]=='#EXT-X-TARGETDURATION:'+str(int(peak+0.5)),'目标时长与最大分段不符')
     tags.append(lines[-1])
     try:
         timeline(tags,parts,film['slug'])
-    except (AssertionError,IndexError,ValueError,TypeError,OverflowError):
-        raise Reject('分段覆盖、时间轴或 3.170 秒尾段不符') from None
+    except (AssertionError,IndexError,ValueError,TypeError,OverflowError,AttributeError):
+        raise Reject('分段覆盖、目标时长、时间轴或尾段不符') from None
     return tags
 
 
-def check_report(path,film,directory,filename,parts,tags):
-    report = json.loads(read(path))
+def check_report(report,film,directory,filename,parts,tags):
     track = report['track']
     tails = tags.count('#EXT-X-DISCONTINUITY')
     need(str(track['movie_id'])==film['program'] and str(track['asset_id'])==film['asset']
@@ -195,7 +202,7 @@ def ingest(source,out):
                 directory,filename = master(read(masters[0]),film)
                 if re.match(RESOURCE,path.name):
                     need(path.name==filename,'文件名与 Master 不符')
-                segment = filename.rsplit('_B',1)[0]+'-'
+                segment = re.sub(PLAYLIST_SUFFIX+'$', '-', filename)
                 if existing:
                     need(segment==existing['segment'],'与已验证字幕资源版本冲突')
                 captions_file = path.parent/'captions.json'
@@ -206,7 +213,7 @@ def ingest(source,out):
                 tags = media(read(path),candidate,parts,directory)
                 report = path.parent/'report.json'
                 if report.exists():
-                    check_report(report,candidate,directory,filename,parts,tags)
+                    check_report(json.loads(read(report)),candidate,directory,filename,parts,tags)
                 if existing:
                     need(tags==existing['timeline'],'与已验证时间轴冲突')
                 candidates.append(dict(candidate,timeline=tags,captions=parts))

@@ -1,5 +1,7 @@
 # iTunes 独立简中单段 WebVTT 实验版
 
+批量迁移和 61 个配置的离线验证见 [单段批处理](BATCH.md)。当前发布模块仍为原三片。
+
 Shadowrocket 订阅使用 [independent-unified.module](dist/independent-unified.module)。测试时只启用这一份字幕模块。当前覆盖 Braveheart、Coco 和 The Menu，每片一个完整 WebVTT。保留[无状态分段版](https://github.com/joyharry-cmd/subtitles/tree/281936a87bea198f1ec7fc373b582c2b1a01c4dc/independent/v2)。
 
 ## 运行方式
