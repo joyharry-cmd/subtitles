@@ -38,8 +38,9 @@ def main():
         if body != pinned:
             raise ValueError(f'Pinned commit differs for {filename}')
         if args.verify_github:
-            wire = subprocess.check_output(['curl', '--fail', '--silent', '--show-error', '--retry', '5',
-                                            '--retry-delay', '1', '--max-time', '25',
+            wire = subprocess.check_output(['curl', '--compressed', '--fail', '--silent', '--show-error',
+                                            '--retry', '5', '--retry-all-errors', '--retry-delay', '1',
+                                            '--connect-timeout', '5', '--max-time', '25',
                                             '--write-out', '%{http_code}', url])
             if wire != body+b'200':
                 raise ValueError(f'GitHub Raw differs for {filename}')
