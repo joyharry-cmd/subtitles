@@ -1,0 +1,437 @@
+{
+  "audit_sha256": "f9b03502f15b97d879708c1e3446a92fe1972cae75d40c46af3c14bb5e8f2375",
+  "destination_template": "release/v1/independent/<new-module-commit>/",
+  "mode": "independent",
+  "new_module_commit_required": true,
+  "relative_objects": [
+    "common/master.js",
+    "common/playlist.js",
+    "movies/1955-lady-and-the-tramp/caption.js",
+    "movies/1964-mary-poppins/caption.js",
+    "movies/1991-beauty-and-the-beast/caption.js",
+    "movies/1993-schindler-s-list/caption.js",
+    "movies/1994-true-lies/caption.js",
+    "movies/1995-braveheart/caption.js",
+    "movies/1996-ghost-in-the-shell/caption.js",
+    "movies/1996-mission-impossible/caption.js",
+    "movies/1997-titanic/caption.js",
+    "movies/1999-fight-club/caption.js",
+    "movies/2000-gladiator/caption.js",
+    "movies/2001-ai-artificial-intelligence/caption.js",
+    "movies/2001-ai-artificial-intelligence-p1556735116/caption.js",
+    "movies/2001-monsters-inc/caption.js",
+    "movies/2001-the-princess-diaries/caption.js",
+    "movies/2003-holes/caption.js",
+    "movies/2004-the-princess-diaries-2-royal-engagement/caption.js",
+    "movies/2007-ratatouille/caption.js",
+    "movies/2009-avatar/caption.js",
+    "movies/2009-the-princess-and-the-frog/caption.js",
+    "movies/2010-despicable-me/caption.js",
+    "movies/2010-iron-man-2/caption.js",
+    "movies/2011-pirates-of-the-caribbean-on-stranger-tides/caption.js",
+    "movies/2013-despicable-me-2/caption.js",
+    "movies/2013-monsters-university/caption.js",
+    "movies/2014-john-wick/caption.js",
+    "movies/2015-inside-out/caption.js",
+    "movies/2015-minions/caption.js",
+    "movies/2015-the-martian/caption.js",
+    "movies/2016-finding-dory/caption.js",
+    "movies/2016-moana/caption.js",
+    "movies/2016-rogue-one-a-star-wars-story/caption.js",
+    "movies/2016-the-secret-life-of-pets/caption.js",
+    "movies/2016-zootopia/caption.js",
+    "movies/2017-despicable-me-3/caption.js",
+    "movies/2017-john-wick-chapter-2/caption.js",
+    "movies/2017-paddington-2/caption.js",
+    "movies/2017-pirates-of-the-caribbean-dead-men-tell-no-tales/caption.js",
+    "movies/2019-downton-abbey/caption.js",
+    "movies/2019-the-secret-life-of-pets-2/caption.js",
+    "movies/2019-toy-story-4/caption.js",
+    "movies/2020-mulan/caption.js",
+    "movies/2020-onward/caption.js",
+    "movies/2020-soul/caption.js",
+    "movies/2021-raya-and-the-last-dragon/caption.js",
+    "movies/2022-downton-abbey-a-new-era/caption.js",
+    "movies/2022-minions-the-rise-of-gru/caption.js",
+    "movies/2023-john-wick-chapter-4/caption.js",
+    "movies/2024-despicable-me-4/caption.js",
+    "movies/2024-gladiator-ii/caption.js",
+    "movies/2024-the-wild-robot/caption.js",
+    "movies/2025-ballerina/caption.js",
+    "movies/2025-downton-abbey-the-grand-finale/caption.js",
+    "movies/2025-how-to-train-your-dragon/caption.js",
+    "movies/2025-predator-badlands/caption.js",
+    "movies/2025-the-bad-guys-2/caption.js",
+    "movies/2025-zootopia-2/caption.js",
+    "movies/2026-hoppers/caption.js",
+    "movies/2026-the-odyssey/caption.js",
+    "movies/2026-toy-story-5/caption.js",
+    "independent.module"
+  ],
+  "resources": [
+    {
+      "config": "movies/iTunes-Movie-1955-Lady-and-the-Tramp/config.json",
+      "config_sha256": "16bc850f872418a45c19713a1d3fc11bc197fbaf7848777920b1c782cf488f1d",
+      "resource": "P575900168_A1331174655",
+      "slug": "1955-lady-and-the-tramp"
+    },
+    {
+      "config": "movies/iTunes-Movie-1964-Mary-Poppins/config.json",
+      "config_sha256": "553ffa70d68ab0f3d793c0abff62d81e1fd0d78e047fd390ac492f13f16a63ac",
+      "resource": "P575191968_A749302475",
+      "slug": "1964-mary-poppins"
+    },
+    {
+      "config": "movies/iTunes-Movie-1991-Beauty-and-the-Beast/config.json",
+      "config_sha256": "5faa901bf85b590d0c50f60099bb1bcf956482598e6804b76c80be5e422268c3",
+      "resource": "P891978304_A439510925",
+      "slug": "1991-beauty-and-the-beast"
+    },
+    {
+      "config": "movies/iTunes-Movie-1993-Schindler-s-List/config.json",
+      "config_sha256": "8c9a30cd30a2536c35f86826b5efe71bf9bb3ed11e4af9ada9614c4d41e59cf3",
+      "resource": "P575497579_A587742072",
+      "slug": "1993-schindler-s-list"
+    },
+    {
+      "config": "movies/iTunes-Movie-1994-True-Lies/config.json",
+      "config_sha256": "39afefe067f2ea62c2887a1326986ed091a0760235265c118791f084b5bdbfd0",
+      "resource": "P1349379660_A361374674",
+      "slug": "1994-true-lies"
+    },
+    {
+      "config": "movies/iTunes-Movie-1995-Braveheart/config.json",
+      "config_sha256": "a93da8a5e286fd8cf436683dffbc9f596353793f104a4bc83e4f2a7ec0d28d77",
+      "resource": "P527204996_A270007336",
+      "slug": "1995-braveheart"
+    },
+    {
+      "config": "movies/iTunes-Movie-1996-Ghost-in-the-Shell/config.json",
+      "config_sha256": "5fa2feeba530ff20472908ad8c5684399756aa6d53f210ae703a6804f442f45f",
+      "resource": "P1518401621_A1219320615",
+      "slug": "1996-ghost-in-the-shell"
+    },
+    {
+      "config": "movies/iTunes-Movie-1996-Mission-Impossible/config.json",
+      "config_sha256": "a3511f7743e6bafaeccacbff1edb7a436d9aed3a878d4d274ad48ed5f58606f8",
+      "resource": "P575640412_A266810607",
+      "slug": "1996-mission-impossible"
+    },
+    {
+      "config": "independent/single-62/1997-titanic.config.json",
+      "config_sha256": "5ac495e92b89ad617095b5849cf51ff8f001559c4038bbd73694f9023449e5b7",
+      "resource": "P1231388661_A545892907",
+      "slug": "1997-titanic"
+    },
+    {
+      "config": "movies/iTunes-Movie-1999-Fight-Club/config.json",
+      "config_sha256": "888b2e5b3f4b9eb8273373b44153acb36ac2a7983a7b6dfeec31f81e0d10a682",
+      "resource": "P1374753098_A290531770",
+      "slug": "1999-fight-club"
+    },
+    {
+      "config": "movies/iTunes-Movie-2000-Gladiator/config.json",
+      "config_sha256": "5488c19c8349d5f20825a583c2424c3e70fdc5d9c71a57c02e46a647947e772b",
+      "resource": "P575201102_A397380075",
+      "slug": "2000-gladiator"
+    },
+    {
+      "config": "movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence/config.json",
+      "config_sha256": "ec1ad17ec53ed7c2d7cff366ec285da44323eb5c9cc68a6cee716034769c2f52",
+      "resource": "P1316846482_A551696927",
+      "slug": "2001-ai-artificial-intelligence"
+    },
+    {
+      "config": "movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence-P1556735116/config.json",
+      "config_sha256": "96d1fec1f7e81be6b97524e71ec316b3b5911ac5024bec7d54c7389625e8563a",
+      "resource": "P1556735116_A551696927",
+      "slug": "2001-ai-artificial-intelligence-p1556735116"
+    },
+    {
+      "config": "movies/iTunes-Movie-2001-Monsters-Inc/config.json",
+      "config_sha256": "cc663a7be2effa95f11d943b8c619b5de05c453eced907544b469ba1be6eac56",
+      "resource": "P1345818822_A265727985",
+      "slug": "2001-monsters-inc"
+    },
+    {
+      "config": "movies/iTunes-Movie-2001-The-Princess-Diaries/config.json",
+      "config_sha256": "fd09ee68547ab9e69eb7ece7302482abc1cd11ecfbd7310c153e3ab091f783e7",
+      "resource": "P1376496974_A188703211",
+      "slug": "2001-the-princess-diaries"
+    },
+    {
+      "config": "movies/iTunes-Movie-2003-Holes/config.json",
+      "config_sha256": "2f98fb3dd4f5b37edd81d19220f41943004e835dfdf8fc4723a69c27c4d38185",
+      "resource": "P576644524_A353962173",
+      "slug": "2003-holes"
+    },
+    {
+      "config": "movies/iTunes-Movie-2004-The-Princess-Diaries-2-Royal-Engagement/config.json",
+      "config_sha256": "1caf33df2c98afaabf117638c6d1df349ccbab5827477ccaf2510218c368f660",
+      "resource": "P1345544229_A188703151",
+      "slug": "2004-the-princess-diaries-2-royal-engagement"
+    },
+    {
+      "config": "movies/iTunes-Movie-2007-Ratatouille/config.json",
+      "config_sha256": "912676bb744631853ff6cc254c34bd00a80d3a749787956269ac3db4c70bafe9",
+      "resource": "P1092087163_A265250067",
+      "slug": "2007-ratatouille"
+    },
+    {
+      "config": "movies/iTunes-Movie-2009-Avatar/config.json",
+      "config_sha256": "3d3214e2128af40e356b9ed621c4a2b39d191a5e61216d929de76a5263fb3915",
+      "resource": "P1349625572_A354112018",
+      "slug": "2009-avatar"
+    },
+    {
+      "config": "movies/iTunes-Movie-2009-The-Princess-and-the-Frog/config.json",
+      "config_sha256": "9bb7e1ed10a6dd7c09a914fe59de588a0fe27b5837e21fd62d284eb2814c6911",
+      "resource": "P891896350_A346327212",
+      "slug": "2009-the-princess-and-the-frog"
+    },
+    {
+      "config": "movies/iTunes-Movie-2010-Despicable-Me/config.json",
+      "config_sha256": "3411953acec261378b76b98e6abacef844e96b5f2bcc1f05dde3b952017a1591",
+      "resource": "P925474419_A786682984",
+      "slug": "2010-despicable-me"
+    },
+    {
+      "config": "movies/iTunes-Movie-2010-Iron-Man-2/config.json",
+      "config_sha256": "62bb8467c9d9d976d6f1d8b6966c222bc24bc142ab1392d5c6e369ec147405f5",
+      "resource": "P1202256817_A688844810",
+      "slug": "2010-iron-man-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2011-Pirates-of-the-Caribbean-On-Stranger-Tides/config.json",
+      "config_sha256": "fe2cde8a3016ba8f553c2abc3b0836e4fe8ef6b817888c5aa3ea410b953da755",
+      "resource": "P1350510978_A444528746",
+      "slug": "2011-pirates-of-the-caribbean-on-stranger-tides"
+    },
+    {
+      "config": "movies/iTunes-Movie-2013-Despicable-Me-2/config.json",
+      "config_sha256": "10400c7e03cdcf58c2916ec55799e6bbe47497ca5a52a481d3515ed2f106bb8c",
+      "resource": "P659534604_A664370402",
+      "slug": "2013-despicable-me-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2013-Monsters-University/config.json",
+      "config_sha256": "86e1c70cb7534e036a1a580369c57df3e922c3578d4068febf77c681493026c6",
+      "resource": "P1388662980_A668260266",
+      "slug": "2013-monsters-university"
+    },
+    {
+      "config": "movies/iTunes-Movie-2014-John-Wick/config.json",
+      "config_sha256": "c6e9ac5fb1c2c4561986772d28a836cf584a5742596fc75651f94f44286ab3f5",
+      "resource": "P1563076606_A928911988",
+      "slug": "2014-john-wick"
+    },
+    {
+      "config": "movies/iTunes-Movie-2015-Inside-Out/config.json",
+      "config_sha256": "73d93628c181a581937c0b4cc5b4e11cf5e6a6ad22bedea729614fa4e0912557",
+      "resource": "P1374572066_A999607190",
+      "slug": "2015-inside-out"
+    },
+    {
+      "config": "movies/iTunes-Movie-2015-Minions/config.json",
+      "config_sha256": "f37a71a1fa0e78701b8a56d6aee879f609f8700c66b01a08ac687a41072713da",
+      "resource": "P659407108_A991372004",
+      "slug": "2015-minions"
+    },
+    {
+      "config": "movies/iTunes-Movie-2015-The-Martian/config.json",
+      "config_sha256": "a2851706eb697fca534ab55ead72974c6627fc10ff254913d524392284e03053",
+      "resource": "P873333539_A1039586890",
+      "slug": "2015-the-martian"
+    },
+    {
+      "config": "movies/iTunes-Movie-2016-Finding-Dory/config.json",
+      "config_sha256": "91760e2495b29c7b7f0a63920531b4391f8d2bf134114b5abaa2a3efe4919092",
+      "resource": "P1389739052_A1122228373",
+      "slug": "2016-finding-dory"
+    },
+    {
+      "config": "movies/iTunes-Movie-2016-Moana/config.json",
+      "config_sha256": "c9b134228399bcd6d1dce2c04e9852eee91f997e77f30382e7491d6cd2dd1f75",
+      "resource": "P1358088427_A1175204079",
+      "slug": "2016-moana"
+    },
+    {
+      "config": "movies/iTunes-Movie-2016-Rogue-One-A-Star-Wars-Story/config.json",
+      "config_sha256": "844ec45f8558a388ea6bfe3c7e1f9c16b7d34d16995efe03bed6fa2603c19013",
+      "resource": "P1358227446_A1179624268",
+      "slug": "2016-rogue-one-a-star-wars-story"
+    },
+    {
+      "config": "movies/iTunes-Movie-2016-The-Secret-Life-of-Pets/config.json",
+      "config_sha256": "a4eced6b431e45803ce4ccec165f7345e24288342e255bfb30fa07fd0692187a",
+      "resource": "P857037967_A1127896563",
+      "slug": "2016-the-secret-life-of-pets"
+    },
+    {
+      "config": "movies/iTunes-Movie-2016-Zootopia/config.json",
+      "config_sha256": "8ef82a34a203ce84f76800e4f6e677596df7ddd87a3b3b5a433c6b3680908619",
+      "resource": "P1366341795_A1084138493",
+      "slug": "2016-zootopia"
+    },
+    {
+      "config": "movies/iTunes-Movie-2017-Despicable-Me-3/config.json",
+      "config_sha256": "81c440d64de1084c3d371a644c6f733cdca043206973fb00cce560c144b4c8f8",
+      "resource": "P1071465780_A1247589650",
+      "slug": "2017-despicable-me-3"
+    },
+    {
+      "config": "movies/iTunes-Movie-2017-John-Wick-Chapter-2/config.json",
+      "config_sha256": "cec1358ec7d3d3657bdea0acf03d9d83caa739a530fba2d10f41a844b58972aa",
+      "resource": "P1012390288_A1199661949",
+      "slug": "2017-john-wick-chapter-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2017-Paddington-2/config.json",
+      "config_sha256": "f72c885117a61510994410f0871f4440bbe627541d95610c207bdacd8388bafa",
+      "resource": "P575497076_A1330715390",
+      "slug": "2017-paddington-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2017-Pirates-of-the-Caribbean-Dead-Men-Tell-No-Tales/config.json",
+      "config_sha256": "a650074bf127817c458de0e91d6ba89822cf3c19dabc86ec3cbec842ad3f2aad",
+      "resource": "P1359532175_A1237438304",
+      "slug": "2017-pirates-of-the-caribbean-dead-men-tell-no-tales"
+    },
+    {
+      "config": "movies/iTunes-Movie-2019-Downton-Abbey/config.json",
+      "config_sha256": "01a0ac4978d6ebbd55e2f3858893f8c09f3cef33bc7468722fe130b2a954a9fb",
+      "resource": "P575697167_A1479600671",
+      "slug": "2019-downton-abbey"
+    },
+    {
+      "config": "movies/iTunes-Movie-2019-The-Secret-Life-of-Pets-2/config.json",
+      "config_sha256": "eee15cc3341da848a217f92564ce35cb57fdfac0335bb54f896a7719b2f10319",
+      "resource": "P659469842_A1464620409",
+      "slug": "2019-the-secret-life-of-pets-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2019-Toy-Story-4/config.json",
+      "config_sha256": "9098916af6b37f696595aefd52e903251b2fe10225aaa1748728e6afb36a3d19",
+      "resource": "P1368452171_A1466916618",
+      "slug": "2019-toy-story-4"
+    },
+    {
+      "config": "movies/iTunes-Movie-2020-Mulan/config.json",
+      "config_sha256": "f60d0658f15d99b1a0643cc479a6b05cb2828a91adbd3367a45115e0ccca7f0b",
+      "resource": "P552614153_A1533007796",
+      "slug": "2020-mulan"
+    },
+    {
+      "config": "movies/iTunes-Movie-2020-Onward/config.json",
+      "config_sha256": "643ea2a63544f439976f4fedd867206f68c3162846d65dd2c5945cade288e5b7",
+      "resource": "P1348961345_A1500103945",
+      "slug": "2020-onward"
+    },
+    {
+      "config": "movies/iTunes-Movie-2020-Soul/config.json",
+      "config_sha256": "96aa1111702621251f64ffc81e93273050955c42a22ffca6afeeabb92f818fa5",
+      "resource": "P802297770_A1553194587",
+      "slug": "2020-soul"
+    },
+    {
+      "config": "movies/iTunes-Movie-2021-Raya-and-the-Last-Dragon/config.json",
+      "config_sha256": "a064f969d0404932704fc512399c8ffa5bf811eb1c32e040e5f2af6ae44adef2",
+      "resource": "P1368402723_A1557711427",
+      "slug": "2021-raya-and-the-last-dragon"
+    },
+    {
+      "config": "movies/iTunes-Movie-2022-Downton-Abbey-A-New-Era/config.json",
+      "config_sha256": "ed8ee3124f7c1294527c6e4fcb8fc095a68a965d354dadb9ba284edf50c51035",
+      "resource": "P513477822_A1626271470",
+      "slug": "2022-downton-abbey-a-new-era"
+    },
+    {
+      "config": "movies/iTunes-Movie-2022-Minions-The-Rise-of-Gru/config.json",
+      "config_sha256": "e535260cc45edcddaacb8829c155210f39e29ae61981ecfdb5a601eb5031522e",
+      "resource": "P1218481269_A1635681842",
+      "slug": "2022-minions-the-rise-of-gru"
+    },
+    {
+      "config": "movies/iTunes-Movie-2023-John-Wick-Chapter-4/config.json",
+      "config_sha256": "2a65e86c097eb7870f2baca785406fca28f49c45b06938d9287bacc6390eb5f1",
+      "resource": "P1528847736_A1676557004",
+      "slug": "2023-john-wick-chapter-4"
+    },
+    {
+      "config": "movies/iTunes-Movie-2024-Despicable-Me-4/config.json",
+      "config_sha256": "e499284f34ea2da2187b66e2f7e279871646b553dd9ac2c8e01f060a125fc338",
+      "resource": "P1225662775_A1752238388",
+      "slug": "2024-despicable-me-4"
+    },
+    {
+      "config": "movies/iTunes-Movie-2024-Gladiator-II/config.json",
+      "config_sha256": "d4dd882052285ef7e646bd5a11a76ffc1c1f94b7f251a8ced88641b79573d628",
+      "resource": "P1193097295_A1775657987",
+      "slug": "2024-gladiator-ii"
+    },
+    {
+      "config": "movies/iTunes-Movie-2024-The-Wild-Robot/config.json",
+      "config_sha256": "7a29aee8609b590f5189cdcc2d4ce7852eb667ab9ae7df72899eda1c86074513",
+      "resource": "P1224855250_A1768408493",
+      "slug": "2024-the-wild-robot"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-Ballerina/config.json",
+      "config_sha256": "6aa8528cfa3b2c5c66ff83bdc9f38bc52d7c1c6f6f4b676680a52e6ac3ed4787",
+      "resource": "P1527114942_A1817250319",
+      "slug": "2025-ballerina"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-Downton-Abbey-The-Grand-Finale/config.json",
+      "config_sha256": "4d9899b5bc17210e07e38bfdc78c9a2896575514c5487ac2ed9ee682afab16a1",
+      "resource": "P1186604273_A1835768910",
+      "slug": "2025-downton-abbey-the-grand-finale"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-How-to-Train-Your-Dragon/config.json",
+      "config_sha256": "d3aea1b1fec5df8b75742c0fc0942a1bbbaab62d6f4175fb02c2ae02103cb39f",
+      "resource": "P1155123720_A1817243265",
+      "slug": "2025-how-to-train-your-dragon"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-Predator-Badlands/config.json",
+      "config_sha256": "1dedce7dd9110254b3768eb567b2fdc9c045541b5f498f1ed19c246840929593",
+      "resource": "P1241677566_A1860351608",
+      "slug": "2025-predator-badlands"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-The-Bad-Guys-2/config.json",
+      "config_sha256": "05ba4be85e646f2869db3c3686e098a2ad32256d08d1679890c54105305984c4",
+      "resource": "P1164449988_A1827318553",
+      "slug": "2025-the-bad-guys-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2025-Zootopia-2/config.json",
+      "config_sha256": "f94123aa506933f40ef90ba1f09281f9712bf5a7d118246683192ff1ab38c59b",
+      "resource": "P1280800668_A1865454726",
+      "slug": "2025-zootopia-2"
+    },
+    {
+      "config": "movies/iTunes-Movie-2026-Hoppers/config.json",
+      "config_sha256": "e45a2e4bd797095765c4850d15452b6ef13e7a4cf4492ac8efd79e73af95956a",
+      "resource": "P1419807499_A1889443764",
+      "slug": "2026-hoppers"
+    },
+    {
+      "config": "movies/iTunes-Movie-2026-The-Odyssey/config.json",
+      "config_sha256": "1b1decba0f6be755da7e34e0d2a55130ecf979c8752ed6e70e7333e82f819829",
+      "resource": "P1550588491_A6822007631",
+      "slug": "2026-the-odyssey"
+    },
+    {
+      "config": "movies/iTunes-Movie-2026-Toy-Story-5/config.json",
+      "config_sha256": "a2774f36be681af42e9776c2a5d5ca71f88f08ed106d4aaef9dda1f8f0fcc212",
+      "resource": "P1482498201_A6791110621",
+      "slug": "2026-toy-story-5"
+    }
+  ],
+  "rights_verified": false,
+  "schema": "candidate-v1",
+  "source_commit": "4adf10378780e2fc981dddc2d545b0444a8d180e",
+  "uploadable": false
+}

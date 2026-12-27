@@ -73,14 +73,18 @@ def table(data, name='table'):
     return json.loads(matches[0], object_pairs_hook=unique)
 
 
-def identity(tree, folder, slug, extra=None):
+def config_path(tree, folder, slug, extra=None):
     options = [p for p in tree.files if re.fullmatch(MOVIE + '/config.json', p)
                and p.split('/')[1][13:].lower().replace('.', '') == slug]
     if extra and extra in tree.files:
         options.append(extra)
     require(len(options) == 1 and (not folder or options[0] == folder+'/config.json'),
             'ambiguous resource ' + slug)
-    cfg = json.loads(tree.read(options[0]), object_pairs_hook=unique)
+    return options[0]
+
+
+def identity(tree, folder, slug, extra=None):
+    cfg = json.loads(tree.read(config_path(tree, folder, slug, extra)), object_pairs_hook=unique)
     resource = cfg['resource']
     require(re.fullmatch(r'P[0-9]+_A[0-9]+', resource) and cfg.get('enabled', True) is True,
             'invalid resource ' + slug)
@@ -88,6 +92,13 @@ def identity(tree, folder, slug, extra=None):
 
 
 def generate(mode, commit, origin, module_path=None):
+    from .preflight import require_ready
+    require_ready(mode, commit, module_path)
+    yield from _assemble(mode, commit, origin, module_path)
+
+
+def _assemble(mode, commit, origin, module_path=None):
+    """Pure historical byte reconstruction, after review in the public entry point."""
     lock = DEFAULTS[mode]
     module_path = module_path or lock['module']
     if commit == lock['version']:
@@ -187,4 +198,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from .preflight import ReviewRequired
+    try:
+        main()
+    except ReviewRequired as exc:
+        raise SystemExit(str(exc) + '. Run python -m layout.preflight for a metadata report.') from None

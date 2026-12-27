@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from . import package as pkg
 from .publish import DEFAULTS, SHA, generate, unique
 from .package import require
+from .preflight import ReviewRequired
 
 
 def plan(root, origin, checksum=None):
@@ -18,6 +19,18 @@ def plan(root, origin, checksum=None):
     manifest = (root/'upload.json').read_bytes()
     require(not checksum or pkg.digest(manifest) == checksum, 'manifest digest mismatch')
     items = json.loads(manifest, object_pairs_hook=unique)
+    rows = expected(items, origin)
+    for item, (old, before, key, data) in zip(items, rows):
+        require(item == dict(old=old, old_sha256=pkg.digest(before), key=key,
+                             sha256=pkg.digest(data), size=len(data)), 'unexpected manifest entry')
+        path = root/'objects'/key
+        require(path.resolve().is_relative_to((root/'objects').resolve()) and
+                path.read_bytes() == data, 'corrupt object')
+    # Use the verified in-memory Git bytes even if the directory changes later.
+    return rows
+
+
+def expected(items, origin):
     require(isinstance(items, list) and items, 'empty manifest')
     modes = {}
     for item in items:
@@ -36,13 +49,6 @@ def plan(root, origin, checksum=None):
             rows.extend(generate(mode, commit, origin, module))
     rows.sort(key=lambda r: r[2].endswith('.module'))
     require(len(rows) == len(items), 'incomplete release')
-    for item, (old, before, key, data) in zip(items, rows):
-        require(item == dict(old=old, old_sha256=pkg.digest(before), key=key,
-                             sha256=pkg.digest(data), size=len(data)), 'unexpected manifest entry')
-        path = root/'objects'/key
-        require(path.resolve().is_relative_to((root/'objects').resolve()) and
-                path.read_bytes() == data, 'corrupt object')
-    # Use the verified in-memory Git bytes even if the directory changes later.
     return rows
 
 
@@ -80,6 +86,20 @@ def confirm_missing(client, bucket, key):
 
 
 def transfer(rows, origin, *, execute=False, provider=None, get=public_get,
+             allow_public_read_copy=False, reviewed_sha256=None):
+    """Public API also validates in-memory rows supplied outside the CLI."""
+    if execute:
+        pkg.check_origin(origin)
+        manifest = pkg.manifest_bytes(rows)
+        require(pkg.digest(manifest) == reviewed_sha256, 'manifest digest mismatch')
+        checked = expected(json.loads(manifest), origin)
+        require(checked == rows, 'unexpected manifest entry')
+        rows = checked
+    return _transfer(rows, origin, execute=execute, provider=provider, get=get,
+                     allow_public_read_copy=allow_public_read_copy, reviewed_sha256=reviewed_sha256)
+
+
+def _transfer(rows, origin, *, execute=False, provider=None, get=public_get,
              allow_public_read_copy=False, reviewed_sha256=None):
     if not execute:
         print('Dry run:', len(rows), 'verified local objects. No network or provider access.')
@@ -152,7 +172,7 @@ def main():
                 not script.is_relative_to(args.package.resolve()), 'external provider required')
     rows = plan(args.package, args.origin, args.sha256)
     logging.disable(logging.CRITICAL)
-    transfer(rows, args.origin, execute=args.execute,
+    _transfer(rows, args.origin, execute=args.execute,
              allow_public_read_copy=args.allow_public_read_copy, reviewed_sha256=args.sha256,
              provider=lambda: runpy.run_path(str(script))['get_client']())
 
@@ -160,6 +180,8 @@ def main():
 if __name__ == '__main__':
     try:
         main()
+    except ReviewRequired as exc:
+        raise SystemExit(str(exc) + '. Run python -m layout.preflight for a metadata report.') from None
     except Exception as exc:
         # SDK exceptions can contain signed request details. Never print them.
         message = str(exc) if type(exc) in (ValueError, Forbidden) and str(exc) in {

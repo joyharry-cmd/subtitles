@@ -32,16 +32,16 @@ class Upload(unittest.TestCase):
         self.public[ORIGIN+'/'+key] = args['Body']
 
     def execute(self):
-        up.transfer(ROWS, ORIGIN, execute=True, provider=self.provider,
+        up._transfer(ROWS, ORIGIN, execute=True, provider=self.provider,
                     get=lambda url, size: self.public.get(url))
 
     def test_default_dry(self):
         get = Mock()
-        up.transfer(ROWS, ORIGIN, provider=self.provider, get=get)
+        up._transfer(ROWS, ORIGIN, provider=self.provider, get=get)
         self.provider.assert_not_called()
         get.assert_not_called()
         with self.assertRaises(ValueError):
-            up.transfer(ROWS, ORIGIN, execute=True, get=get)
+            up._transfer(ROWS, ORIGIN, execute=True, get=get)
         get.assert_not_called()
 
     def test_resume_after_uncertain_put(self):

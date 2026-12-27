@@ -9,9 +9,9 @@ ORIGIN = 'https://test.invalid'
 
 
 class Publish(unittest.TestCase):
-    def test_git_entry(self):
+    def test_historical_bytes(self):
         for mode, count in [('replacement', 64), ('independent', 65)]:
-            rows = list(pub.generate(mode, BASE, ORIGIN))
+            rows = list(pub._assemble(mode, BASE, ORIGIN))
             self.assertEqual(len(rows), count)
             self.assertEqual(len({r[2] for r in rows}), count)
             for old, before, key, data in rows[:-1]:
@@ -24,7 +24,7 @@ class Publish(unittest.TestCase):
 
     def test_reserved_versions(self):
         for mode, lock in pub.DEFAULTS.items():
-            self.assertEqual(list(pub.generate(mode, lock['version'], ORIGIN)),
+            self.assertEqual(list(pub._assemble(mode, lock['version'], ORIGIN)),
                              list(pub.pkg.release(mode, ORIGIN)))
 
     def test_reject_paths_and_refs(self):
@@ -52,4 +52,4 @@ class Publish(unittest.TestCase):
                 def read(tree, key):
                     return bad if key == path else original(tree, key)
                 with patch.object(pub.Tree, 'read', read), self.assertRaises(ValueError):
-                    list(pub.generate(mode, BASE, ORIGIN))
+                    list(pub._assemble(mode, BASE, ORIGIN))

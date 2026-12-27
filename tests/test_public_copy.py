@@ -70,7 +70,7 @@ class PublicCopy(unittest.TestCase):
     def execute(self, consent=True, sha=SHA):
         fake = SimpleNamespace(CosServiceError=ServiceError)
         with patch.dict(sys.modules, {'qcloud_cos.cos_exception': fake}):
-            up.transfer(ROWS, ORIGIN, execute=True, provider=self.provider, get=self.get,
+            up._transfer(ROWS, ORIGIN, execute=True, provider=self.provider, get=self.get,
                         allow_public_read_copy=consent, reviewed_sha256=sha)
 
     def test_consent_and_default(self):
@@ -79,7 +79,7 @@ class PublicCopy(unittest.TestCase):
         for sha in (None, '0'*64):
             with self.assertRaisesRegex(ValueError, 'digest'):
                 self.execute(sha=sha)
-        up.transfer(ROWS, ORIGIN, provider=self.provider, allow_public_read_copy=True,
+        up._transfer(ROWS, ORIGIN, provider=self.provider, allow_public_read_copy=True,
                     get=Mock(side_effect=AssertionError))
         self.provider.assert_not_called()
 
@@ -186,7 +186,7 @@ class PublicCopy(unittest.TestCase):
                 return self.public.get(urlsplit(url).path[1:])
 
             with patch.object(client, 'send_request', side_effect=send):
-                up.transfer(ROWS, ORIGIN, execute=True, provider=lambda: client, get=get,
+                up._transfer(ROWS, ORIGIN, execute=True, provider=lambda: client, get=get,
                             allow_public_read_copy=consent, reviewed_sha256=SHA)
             self.assertEqual(sent, [SCRIPT, MODULE])
 

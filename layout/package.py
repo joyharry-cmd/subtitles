@@ -123,6 +123,16 @@ def main():
     args = parser.parse_args()
     require(args.out or args.verify, 'choose --out or --verify')
     check_origin(args.origin)
+    if args.out:
+        if not __package__:
+            import sys
+            sys.path.insert(0, str(ROOT))
+        from layout.preflight import ReviewRequired, require_ready
+        for mode in ([args.mode] if args.mode else MODES):
+            try:
+                require_ready(mode, load(f'releases/{mode}.json')['version'])
+            except ReviewRequired as exc:
+                raise SystemExit(str(exc) + '. Run python -m layout.preflight for a metadata report.') from None
     rows = [row for mode in ([args.mode] if args.mode else MODES)
             for row in release(mode, args.origin)]
     for old, data, key, _ in rows:
