@@ -22,6 +22,11 @@ def issues(config):
     if not isinstance(evidence, str) or not evidence.strip():
         result.append('evidence-empty-or-invalid' if 'rights_evidence' in config
                       else 'evidence-missing')
+    elif (not any(char.isalnum() for char in evidence)
+          or evidence.strip().casefold() in {'n/a', 'none', 'unknown', 'tbd', 'todo', '无', '待核实', '未审核'}
+          or evidence.strip().startswith('许可由发布者自行核实')):
+        # Match Subtitle Factory bba2b723 replacement.has_rights_record.
+        result.append('evidence-placeholder')
     return result
 
 

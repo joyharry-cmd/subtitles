@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 from layout import package as pkg, preflight as pre, publish as pub, upload
 
 BOTH = ['2017-coco', '2022-the-menu']
-CASES = {
+HISTORICAL = {
     'replacement': ('807ad773b2dd4561adb071ed105a7cf8a04afb42',
                     ['1982-et-the-extra-terrestrial', *BOTH],
                     '22c2dde56ae7e09b2dd62b27656e5cb29960f7c2e76c9e277eb5b2290e593dfd',
@@ -21,12 +21,28 @@ CASES = {
 }
 
 
+PLACEHOLDERS = pkg.load('../docs/release-review/placeholder-exclusions.json')
+CASES = {
+    'replacement': (HISTORICAL['replacement'][0], HISTORICAL['replacement'][1] + PLACEHOLDERS,
+                    '92e9d860884280eb7f418eaf65e7e979efde7bcc9a45bc358e8e839cb481ddaa',
+                    '0678f0e3f03826c22b7ad195b6eb81336a6829d56f9dc2e499ee2eebdc635ad2'),
+    'independent': (HISTORICAL['independent'][0], BOTH + PLACEHOLDERS,
+                    'd65c0fbd7d0a48426a65430d2eb0cbd3704742a8b08e814a89bcf3e52d63e273',
+                    '70165fbdd6cb8d99ba99554f4ebea739942c3e4c342e4e07ed31b6ec4a8db11f'),
+}
+
+
 class Acceptance(unittest.TestCase):
-    def test_checked_in_candidates_and_separate_repeat(self):
+    def test_stale_candidates_rejected_and_new_plans_repeatable(self):
         root = pkg.ROOT/'docs/release-review'
         for mode, (commit, excluded, version, checksum) in CASES.items():
             with self.subTest(mode=mode), TemporaryDirectory() as tmp:
-                pre.verify(root/mode/version, mode, commit, None, excluded, checksum)
+                _, old_exclusions, old_version, old_hash = HISTORICAL[mode]
+                old = root/mode/old_version
+                self.assertEqual(pkg.digest((old/'candidate.json').read_bytes()), old_hash)
+                self.assertEqual(pkg.digest((old/'audit.json').read_bytes()), old_version)
+                with self.assertRaisesRegex(ValueError, 'mode or version'):
+                    pre.verify(old, mode, commit, None, old_exclusions, old_hash)
                 report, selected = pre.review(mode, commit, exclude=excluded)
                 for run in ('first', 'second'):
                     directory = pre.save(Path(tmp)/run, report, selected)

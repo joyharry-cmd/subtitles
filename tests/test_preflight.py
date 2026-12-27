@@ -9,7 +9,11 @@ from layout import package as pkg, preflight as pre, publish as pub, upload
 
 BOTH = ('2017-coco', '2022-the-menu')
 ET = '1982-et-the-extra-terrestrial'
-EXCLUSIONS = {'replacement': (ET, *BOTH), 'independent': BOTH}
+PLACEHOLDERS = pkg.load('../docs/release-review/placeholder-exclusions.json')
+EXCLUSIONS = {'replacement': tuple(sorted((ET, *BOTH, *PLACEHOLDERS))),
+              'independent': tuple(sorted((*BOTH, *PLACEHOLDERS)))}
+EVIDENCE_CASES = (' TBD ', 'n/a', 'ToDo', 'UNKNOWN', 'NONE', '无', '未审核', '待核实',
+                  '---', '许可由发布者自行核实及补充', '  ', None, 'Synthetic proof')
 
 
 class Review(unittest.TestCase):
@@ -20,6 +24,18 @@ class Review(unittest.TestCase):
         for value in [False, 1, None, [], {}, '', ' \t\n', '\u3000']:
             self.assertTrue(pre.issues(dict(publish_authorized=True, rights_evidence=value)))
         self.assertEqual(pre.issues(dict(publish_authorized=True, rights_evidence='example')), [])
+
+    def test_placeholder_evidence_never_authorizes_release(self):
+        self.assertEqual(len(EVIDENCE_CASES), 13)
+        for index, evidence in enumerate(EVIDENCE_CASES):
+            with self.subTest(evidence=evidence):
+                reasons = pre.issues(dict(publish_authorized=True, rights_evidence=evidence))
+                if index < 10:
+                    self.assertEqual(reasons, ['evidence-placeholder'])
+                elif index < 12:
+                    self.assertEqual(reasons, ['evidence-empty-or-invalid'])
+                else:
+                    self.assertEqual(reasons, [])
 
     def test_frozen_metadata_and_reproducible_reports(self):
         original = pub.Tree.read
@@ -33,7 +49,9 @@ class Review(unittest.TestCase):
                 commit = pub.DEFAULTS[mode]['version']
                 report, selected = pre.review(mode, commit)
                 self.assertEqual(report['blocked'], list(excluded))
-                self.assertEqual(len(selected), 60)
+                self.assertEqual(len(selected), 4)
+                self.assertEqual([r['slug'] for r in report['records']
+                                  if 'evidence-placeholder' in r['issues']], PLACEHOLDERS)
                 with self.assertRaises(pre.ReviewRequired):
                     pre.save(Path(tmp), report, selected)
                 self.assertEqual(len(list((Path(tmp)/mode).glob('*/audit.json'))), 1)
@@ -43,14 +61,12 @@ class Review(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     pre.save(Path(tmp), report, selected)
                 for file in directory.iterdir():
-                    expected = pkg.ROOT/'docs/release-review'/mode/directory.name/file.name
-                    self.assertEqual(file.read_bytes(), expected.read_bytes())
                     self.assertNotIn(b'rights_evidence', file.read_bytes())
                 candidate = json.loads((directory/'candidate.json').read_bytes())
                 self.assertFalse(candidate['uploadable'] or candidate['rights_verified'])
                 self.assertEqual(candidate['audit_sha256'], pkg.digest(pre.encoded(report)))
                 names = candidate['relative_objects']
-                self.assertEqual(len(set(names)), 61 if mode == 'replacement' else 63)
+                self.assertEqual(len(set(names)), 5 if mode == 'replacement' else 7)
                 self.assertEqual(names[-1], mode+'.module')
                 self.assertFalse(set(excluded) & {r['slug'] for r in candidate['resources']})
 
@@ -60,7 +76,7 @@ class Review(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exclusion'):
                 pre.review('replacement', commit, exclude=exclude)
         report, selected = pre.review('replacement', commit, exclude=(ET,))
-        self.assertEqual(report['blocked'], list(BOTH))
+        self.assertEqual(report['blocked'], sorted((*BOTH, *PLACEHOLDERS)))
         with TemporaryDirectory() as tmp, self.assertRaises(pre.ReviewRequired):
             pre.save(Path(tmp), report, selected)
 
