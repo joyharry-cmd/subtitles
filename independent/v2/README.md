@@ -1,37 +1,52 @@
-# 独立简中 v2 实验版
+# iTunes 独立简中融合实验版
 
-批量导入、材料清单与第二轮测试见 [IMPORT.md](IMPORT.md)。
-仅在独立分支使用 dist/independent-v2.module。不要同时开启旧替换模块或其他独立轨实验模块。未真机验证。
+Shadowrocket 订阅使用 [independent-unified.module](dist/independent-unified.module)。仅启用这一份字幕模块测试。当前覆盖 Braveheart、Coco 和 The Menu，共 312 个编号段及 5 个尾段条目。设备播放待验证。
 
-## 结构与证据
+## 运行方式
 
-- 基线 5e1b095e1cc204ac3001f39fed57316769af44d1。三个公共规则分别处理 UTS、Master 和 Playlist。每部影片有自己的 Caption 规则。六处引用对应五份脚本。
-- 参考 rexchen1803/apple-video-subtitles 097b7bf88801880b73ec0f3f97adb6f249302448 的购买版 manifest.js。仅在运行时通过 src 传递编码后的原地址。编码可逆，代理日志中的 Master 请求应视为敏感信息，勿分享。脚本不记录地址，不存储映射，不请求原生字幕清单。仅向购买版允许的地址请求一次 Master，禁用自动重定向。
-- 使用购买链接中的 program 和 asset、Master 的 feature adam-id、原字幕资源名与版本判断。Braveheart 和 The Menu 还要求目录匹配。Coco 继承原配置的可变目录，要求 es-419 V2 文件名。若取回的有效 Master 不满足注入条件，保留原轨并解析相对 URI。独立轨不改密钥或授权。严格匹配可能让某些未观察到的 Master 只显示原轨。
-- 三份 JSON 保存基线中的 Coco 预生成清单标签和另外两部的 timeline。原字幕均从原有脚本读取。构建校验分段重叠、时间戳映射、目标时长、尾段与编号。与 v1 固定的三部字幕逐段对比，312 段正文全部一致。
-- audit.csv 每行一个配置。63 个配置、62 个不同 asset，A.I. 有两个 program。6455 个编号分段。三部纳入模块。Finding Dory 的 88 个分段不能推导 EXTINF，需同目录 P1389739052_A1122228373_es-419_subtitles_V2 的完整 VOD 清单、末段及 discontinuity 证据。
-- 其余 59 个配置中，58 个缺同版清单及购买版 Master 对照。E.T. 在历史提交 5a0da90 的父版本中找到同版清单及验证记录，96 段仅在内存编译验证。缺 Master 对照且配置禁止发布。未复制其字幕或启用规则。仅凭字幕首末时间或 P/A 文件名无法确认分段时长和实际购买版身份。
-- 新增版本需核实授权、购买版身份和同版完整清单，使用单独的 JSON 和已核实的目录、版本、标签。更新测试预期并将模块固定到新脚本提交。不要直接沿用旧提交发布新脚本。
+- UTS 一次扫描匹配购买地址，用构建生成的 Program/Asset 索引选片。只在命中时校验整份 JSON，保留其他字段和原有字节。
+- Master 先校验来源、影片和版本参数，再请求一次原始 Master，禁用自动重定向。字幕组、三条 CDN pathway、Master 资产和字幕资源版本匹配后才注入。Coco 的字幕资源目录可变，仍校验文件名版本。
+- 已有简中或版本、身份、字幕组等条件不符合时，返回取回的原轨，并把相对资源地址解析到原始 Master。原有音视频、字幕和绝对密钥 URI 随清单保留。无效请求为 400，上游失败为 502 或 504。
+- Playlist 提供预生成的 VOD，Caption 按影片返回原有 WebVTT。两者都从本地脚本响应。公共 UTS、Master 和 Playlist 三条规则，每片一条 Caption 规则。MITM 限于 uts-api.itunes.apple.com 与 hls-amt.itunes.apple.com。
+- 运行时无持久化、原字幕清单预检或逐段日志。Master 的 src 参数携带可逆编码的原始购买地址，代理记录按敏感信息处理。
 
-## 复验
+## 构建与复验
 
-从仓库根目录运行，历史审计需完整 Git 历史。使用 Node 24.22.3 和 Python 3.12.14。
+在完整 Git 克隆中从仓库根目录运行。Windows 可用 py -3 替代 python3。
 
 ```sh
-python3 -B independent/v2/build.py
+python3 -X utf8 -B independent/v2/build.py
 node independent/v2/test.cjs
-python3 -B independent/v2/audit.py
-python3 -m unittest discover -s tests
+node independent/v2/regression.cjs
+python3 -X utf8 -B independent/v2/test_ingest.py
+python3 -X utf8 -B independent/v2/audit.py
+python3 -X utf8 -B -m unittest discover -s tests
 node tests/verify_et.cjs
-(cd independent/v2/dist && sha256sum -c ../SHA256SUMS)
+node independent/v2/benchmark.cjs
+python3 -X utf8 -B independent/v2/package.py
 ```
 
-本次构建通过。Braveheart 122 段，Coco 95 段，The Menu 95 段。模拟 UTS、Master、原轨与密钥保留、错误身份及版本、清单和全部请求路由通过。旧套件 10 项通过，含 CDN 2378 例及 Toy Story 115 例。E.T. 96 段旧适配器回归通过。未验证真实设备播放与全片同步。
+构建产物统一为 UTF‑8/LF。发布时先提交脚本，再用 `build.py <脚本提交 SHA>` 生成同批模块，使用 `package.py --refresh-checksums` 生成发布哈希。提交模块和 SHA256SUMS 后可用 `package.py --verify-github --output <新 ZIP 路径>` 下载比对固定脚本并打包。历史素材审计是 63 个配置、62 个 Asset ID、6,455 个编号段。批量候选及证据要求见 [IMPORT.md](IMPORT.md)，当前三片之外的发布范围依据实际证据复核。
 
-## 分发
+## 同环境性能对比
 
-GitHub 固定版本模块和五个脚本均已下载比对，最终 HTTP 200，字节一致。下载过程中曾出现临时 503。SHA256SUMS 为对象清单。independent-v2.zip 保留 GitHub 引用，未上传 COS。云端没有已核实的桶、地域、版本前缀和可使用的凭据。取得已确认且全新的版本目录后，可在本目录运行下列命令生成单独的包。只替换 script-path，重新生成哈希，不执行上传。
+Node 22.15.1，Windows，Core i9‑13900HX。每个脚本复用 VM 上下文，预热 150 次后交错测量 31 批。每批 60 至 2,000 次，取决于场景。测试包括脚本执行及同步模拟回调，排除 VM 创建、脚本下载和真实网络延迟。
 
-```sh
-python3 package.py --verify-github --cos-base "$CONFIRMED_PUBLIC_VERSION_DIRECTORY" --output /tmp/cos-v2.zip
-```
+| 场景 | 无状态版中位 / p95 | V2 中位 / p95 | 融合版中位 / p95 |
+| --- | ---: | ---: | ---: |
+| UTS 三片命中，517 B | 21.72 / 28.54 | 59.54 / 63.12 | 30.80 / 32.58 |
+| UTS 大响应命中，97,047 B | 267.52 / 279.57 | 789.83 / 802.95 | 121.03 / 130.97 |
+| UTS 大响应未命中，96,564 B | 60.35 / 66.85 | 59.26 / 65.75 | 29.75 / 31.95 |
+| Master，36 个变体、3,869 B | 86.30 / 96.76 | 157.46 / 163.47 | 147.93 / 157.24 |
+| Playlist，本地预生成 | 3.94 / 4.51 | 2.29 / 2.69 | 2.30 / 2.40 |
+
+单位均为微秒每次，分位数按每批平均耗时计算。同轮融合版五个场景的进程 CPU 均值分别为 30.45、134.95、35.16、144.76、2.52 微秒每次。无状态版、V2、融合版的 UTS/Master 分别为 6,809、10,943、9,797 字节，Playlist 分别为 36,250、36,084、36,084 字节。三个版本各场景的持久化调用均为零。只有正常 Master 路径发起一次上游请求，其余场景为零。
+
+融合版在大 UTS 样本中比两个基线快，在小样本和 Master 中仍慢于校验较少的无状态版。这些数据只反映合成样本下的桌面脚本执行。所有三片的时间轴、312 个编号 WebVTT 及 5 个尾段响应均与固定 V2 逐项比较一致，路由版本号已更新。
+
+## 真机验收
+
+1. 在 iPhone 14、Apple TV 4K（A15）分别测试。关闭旧替换模块及其他字幕实验模块，再启用融合版。
+2. 三片都从资料库、电影介绍页、继续观看打开。确认正常起播，字幕菜单可选简体中文，切换原有外语字幕和音轨仍有效。
+3. 检查章节跳转、快进快退、暂停恢复与片尾断点。每片完成一次全片播放，确认对话及片尾字幕同步。
+4. 按设备、系统、影片、入口与时间点记录结果。若需要复查失败，仅共享去除签名、账户字段和 src 的材料。
