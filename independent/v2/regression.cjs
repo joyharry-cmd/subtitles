@@ -75,7 +75,7 @@ for(const [i,f] of films.entries()){
  for(const extra of ['&%69d=1','&a=1','&test=x','&x=%00','&bad%26name=x','&xx=%ZZ','#bad']){
   assert.equal(uts(JSON.stringify({hlsUrl:source(f)+extra})),undefined);
  }
- for(const extra of ['&%73rc=1','&rev=x','&%72ev=itunes-zh-u2','&=x']){
+ for(const extra of ['&%73rc=1','&rev=x','&%72ev=itunes-zh-full1','&=x']){
   assert.equal(execute(url+extra).value.status,400);
  }
  const lines=['#EXTM3U','#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.adam-id",VALUE="'+f.asset+'"',
@@ -102,8 +102,8 @@ for(const [i,f] of films.entries()){
  const both = execute(reordered + '&supportsInterstitials=false', null, master, 1);
  assert.equal(both.requests[0].url, source(f) + '&supportsInterstitials=false&useInterstitialForFirstPlaySequenceItem=1');
  assert.equal(both.value.status, 200);
- for (const version of ['itunes-zh-u1', 'itunes-zh-v1', 'itunes-zh-v2', 'coco-d1', 'coco-d2']) {
-  const old = url.replace('itunes-zh-u2', version);
+ for (const version of ['itunes-zh-u2', 'itunes-zh-u1', 'itunes-zh-v1', 'itunes-zh-v2', 'coco-d1', 'coco-d2']) {
+  const old = url.replace('itunes-zh-full1', version);
   assert.equal(execute(old).value.status, 400);
   assert.equal(execute(old.replace(/src=.*/, 'src=' + 'a'.repeat(32))).value.status, 400);
  }

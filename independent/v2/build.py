@@ -1,11 +1,13 @@
 """Offline independent subtitle compiler."""
 import json, re, sys
+from decimal import Decimal
+from math import ceil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / 'dist'
-REV = 'itunes-zh-u2'
+REV = 'itunes-zh-full1'
 MODULE = 'independent-unified.module'
 BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
@@ -50,39 +52,57 @@ def timeline(tags, parts, slug):
     assert tags[:2] == ['#EXTM3U', '#EXT-X-VERSION:7']
     target = int(re.fullmatch(r'#EXT-X-TARGETDURATION:(\d+)', tags[2])[1])
     assert tags[3] == '#EXT-X-PLAYLIST-TYPE:VOD' and tags[-1] == '#EXT-X-ENDLIST'
-    lines = tags[:4]
-    elapsed = i = tails = 0
+    elapsed = Decimal(0)
+    i = tails = 0
+    unique = {}
+    header = HEADER.replace('\r', '').rstrip()
+    stamp = r'\d{2,}:[0-5]\d:[0-5]\d\.\d{3}'
+    timing = re.compile(rf'({stamp}) --> ({stamp})(?:[ \t].*)?')
     cut = False
     for tag in tags[4:-1]:
-        lines.append(tag)
         if tag == '#EXT-X-DISCONTINUITY':
             assert i == len(parts) and not cut
             cut = True
             continue
-        duration = round(float(re.fullmatch(r'#EXTINF:(\d+\.\d+),', tag)[1])*1000)
-        assert 0 < duration < target*1000+500
+        duration = Decimal(re.fullmatch(r'#EXTINF:(\d+\.\d{1,6}),', tag)[1])
+        assert 0 < duration < target + Decimal('0.5')
         if cut:
-            assert duration == 3170 and tails < 2
-            name = 'empty'
+            assert duration == Decimal('3.170') and tails < 2
             tails += 1
             cut = False
         else:
-            name = str(i)
-            text = parts[i].replace('\r','')
-            assert text.startswith(HEADER.replace('\r','').rstrip()+'\n')
-            cues = re.findall(r'(\d+:\d+:\d+\.\d{3}) --> (\d+:\d+:\d+\.\d{3})', text)
-            assert len(cues) == text.count('-->')
-            for a,b in cues:
-                assert ms(a)<ms(b) and ms(a)<elapsed+duration+2 and ms(b)>elapsed-2, (slug,i,a,b,elapsed,duration)
+            assert i < len(parts)
+            text = parts[i].replace('\r\n', '\n').rstrip('\n')
+            assert '\r' not in text and '\0' not in text
+            blocks = re.split(r'\n{2,}', text)
+            assert blocks[0] == header, (slug, i)
+            for block in blocks[1:]:
+                lines = block.split('\n')
+                # An optional cue identifier belongs to the block, as do settings and payload.
+                index = 0 if '-->' in lines[0] else 1
+                assert len(lines) > index + 1 and block.count('-->') == 1, (slug, i)
+                match = timing.fullmatch(lines[index])
+                assert match, (slug, i)
+                start, end = map(ms, match.groups())
+                assert start < end and start < (elapsed+duration)*1000+2 and end > elapsed*1000-2, (slug, i)
+                unique[block] = (start, end)
             i += 1
-        lines.append(f'{BASE}{slug}/{name}.webvtt?rev={REV}')
         elapsed += duration
-    assert i == len(parts) and tails and not cut
-    return '\n'.join(lines+['#EXT-X-ENDLIST',''])
+    assert i == len(parts) and tails and not cut and unique
+    assert max(end for _, end in unique.values()) <= elapsed * 1000
+    # Times are already absolute. Stable sorting preserves simultaneous distinct cues.
+    ordered = sorted(unique, key=lambda block: unique[block][0])
+    body = HEADER + '\n\n'.join(ordered).replace('\n', '\r\n') + '\r\n\r\n'
+    playlist = '\n'.join([
+        '#EXTM3U', '#EXT-X-VERSION:7', f'#EXT-X-TARGETDURATION:{ceil(elapsed)}',
+        '#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-MEDIA-SEQUENCE:0', f'#EXTINF:{elapsed},',
+        f'{BASE}{slug}/full.webvtt?rev={REV}', '#EXT-X-ENDLIST', '',
+    ])
+    return playlist, body
 
 
 def responder(root, suffix, data, mime):
-    """Index local bodies by slug or segment number, with a single current revision."""
+    """Serve precomputed bodies under the current revision."""
     return """(function () {
 'use strict';
 const root = '%s';
@@ -129,14 +149,12 @@ def build(ref, extra=(), out=OUT):
         purchase = film['program']+':'+film['asset']
         assert purchase not in purchases
         parts = film['captions']
-        playlists[slug] = timeline(film['timeline'], parts, slug)
-        table = dict(enumerate(parts))
-        table['empty'] = HEADER
+        playlists[slug], body = timeline(film['timeline'], parts, slug)
         name = f'{slug}.caption.js'
-        captions[name] = responder(f'{BASE}{slug}/', '.webvtt', table, 'text/vtt; charset=utf-8')
+        captions[name] = responder(BASE, '/full.webvtt', {slug: body}, 'text/vtt; charset=utf-8')
         purchases[purchase] = slug
         assets[slug] = film['asset']
-        print(slug,len(parts),sum(x.count('-->') for x in parts))
+        print(slug, len(parts), 'segments,', body.count('-->'), 'unique cues')
     catalog = json.dumps(dict(purchases=purchases, assets=assets), separators=(',', ':'))
     template = (HERE/'master.in').read_text(encoding='utf-8-sig')
     prefix = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'+ref+'/independent/v2/dist/'
@@ -147,7 +165,7 @@ def build(ref, extra=(), out=OUT):
         ('Master.request', rf'^{hls}__apple_movie_master\/{slugs}\/index\.m3u8(?:\?.*)?$', 'master.js', 30),
         ('Playlist.request', rf'^{hls}__apple_movie_zh\/{slugs}\/index\.m3u8\?([^#]+)$', 'playlist.js', 10),
     ]
-    module = ['#!name=iTunes 购买版 · 独立简中轻量实验', '#!desc='+', '.join(assets), '[Script]']
+    module = ['#!name=iTunes 购买版 · 独立简中单段实验', '#!desc='+', '.join(assets), '[Script]']
     for label, pattern, script, timeout in rules:
         response = label.endswith('.response')
         kind = 'response' if response else 'request'
@@ -156,7 +174,7 @@ def build(ref, extra=(), out=OUT):
                       f'pattern={pattern},requires-body={body},timeout={timeout},script-path={prefix}{script}')
     for slug, script in zip(assets, captions, strict=True):
         module.append(f'iTunes.Movie.{slug}.zh-Hans.Independent.Caption.request = type=http-request,engine=webview,'
-                      rf'pattern=^{hls}__apple_movie_zh\/{slug}\/(?:[0-9]+|empty)\.webvtt\?[^#]+$'
+                      rf'pattern=^{hls}__apple_movie_zh\/{slug}\/full\.webvtt\?[^#]+$'
                       f',requires-body=0,timeout=15,script-path={prefix}{script}')
     module += ['[MITM]', 'hostname = %APPEND% uts-api.itunes.apple.com, hls-amt.itunes.apple.com', '']
     files = {

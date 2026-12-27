@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 const catalog = {"purchases":{"527204996:270007336":"1995-braveheart","1362880914:1307301491":"2017-coco","529868770:1656921428":"2022-the-menu"},"assets":{"1995-braveheart":"270007336","2017-coco":"1307301491","2022-the-menu":"1656921428"}};
-const rev = 'itunes-zh-u2';
+const rev = 'itunes-zh-full1';
 const host = 'https://hls-amt.itunes.apple.com';
 const masterRoot = host + '/__apple_movie_master/';
 const captionRoot = host + '/__apple_movie_zh/';

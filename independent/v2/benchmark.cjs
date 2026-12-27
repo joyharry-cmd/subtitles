@@ -8,9 +8,55 @@ const {performance} = require('node:perf_hooks');
 process.chdir(__dirname);
 
 const git = (ref, file) => cp.execFileSync('git', ['show', ref + ':' + file], {encoding: 'utf8'});
-// Script commit referenced by the device-tested playback repair module (d1e15bb).
-const pinned = '345eb7a65cfc006f19957ee0ecc1a21f38f54ffc';
+// Segmented stateless scripts referenced by 281936a.
+const pinned = 'f7413e4f318fff90099271b754c7f36508822268';
 const base = 'independent/v2/dist/';
+if (process.argv[2] === '--pass') {
+  const [, , , slug, mode] = process.argv;
+  const read = file => mode === 'Segmented' ? git(pinned, base + file) : fs.readFileSync('dist/' + file, 'utf8');
+  const rev = mode === 'Segmented' ? 'itunes-zh-u2' : 'itunes-zh-full1';
+  const url = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/' + slug + '/index.m3u8?rev=' + rev;
+  const playlist = new vm.Script(read('playlist.js'));
+  const caption = new vm.Script(read(slug + '.caption.js'));
+  const request = {method: 'GET'};
+  let body;
+  const context = vm.createContext({URL, $request: request, $done: result => {
+    assert.equal(result.response.status, 200);
+    body = result.response.body;
+  }});
+  function serve(script, address) {
+    request.url = address;
+    script.runInContext(context);
+    return body;
+  }
+  const links = serve(playlist, url).split('\n').filter(line => line.startsWith('https://'));
+  const sizes = links.map(link => Buffer.byteLength(serve(caption, link)));
+  function pass() {
+    serve(playlist, url);
+    for (const link of links) serve(caption, link);
+  }
+  for (let i = 0; i < 10; i++) pass();
+  // Accumulate enough CPU ticks for the short single-file case on Windows.
+  const repeats = Math.ceil(100000 / (links.length + 1));
+  global.gc();
+  const cpu = process.cpuUsage();
+  for (let i = 0; i < repeats; i++) pass();
+  const used = process.cpuUsage(cpu);
+  body = null;
+  global.gc();
+  const before = process.memoryUsage().heapUsed;
+  let peak = before;
+  serve(playlist, url);
+  for (const link of links) {
+    serve(caption, link);
+    peak = Math.max(peak, process.memoryUsage().heapUsed);
+  }
+  console.log(JSON.stringify({slug, mode, repeats, captionCalls: links.length, maxBodyBytes: Math.max(...sizes),
+    totalBodyBytes: sizes.reduce((a,b) => a+b), cpuUs: (used.user + used.system) / repeats,
+    sampledHeapGrowth: peak - before, processPeakKiB: process.resourceUsage().maxRSS}));
+  process.exit(0);
+}
+
 const films = fs.readdirSync('.').filter(name => /^\d.*\.json$/.test(name))
   .map(name => JSON.parse(fs.readFileSync(name, 'utf8')));
 function version(name, read) {
@@ -21,8 +67,8 @@ function version(name, read) {
     captions: films.map(f => read(f.slug + '.caption.js')),
   };
 }
-const previous = version('Playback fix', file => git(pinned, base + file));
-const rebuilt = version('Stateless', file => fs.readFileSync('dist/' + file, 'utf8'));
+const previous = version('Segmented', file => git(pinned, base + file));
+const rebuilt = version('Single', file => fs.readFileSync('dist/' + file, 'utf8'));
 const versions = [previous, rebuilt];
 const playlistRoot = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/';
 const utsUrl = 'https://uts-api.itunes.apple.com/uts/v2/home';
@@ -142,7 +188,9 @@ function workload(v, item) {
   const caption = runner(v.captions[0], first + extra);
   caption.check(undefined, r => {
     assert.equal(r.status, 200);
-    assert.equal(r.body, film.captions[0]);
+    assert(r.body.startsWith('WEBVTT'));
+    if (v === previous) assert.equal(r.body, film.captions[0]);
+    else assert.equal(first.split('?')[0].split('/').pop(), 'full.webvtt');
   });
   return caption;
 }
@@ -171,19 +219,26 @@ for (const item of measure) {
   }
 }
 
-// Compare full generated timelines and each served WebVTT to the previous release.
-let numbered = 0, tails = 0;
+// Compare response bodies against the actual segmented scripts and profile each in a fresh process.
 for (const [i, f] of films.entries()) {
   const root = playlistRoot + f.slug + '/';
-  const list = v => runner(v.playlist, root + 'index.m3u8?rev=itunes-zh-u2')
-    .check(undefined, r => assert.equal(r.status, 200)).body;
-  const newList = list(rebuilt);
-  assert.equal(newList, list(previous));
-  for (const url of newList.split('\n').filter(line => line.startsWith('https://'))) {
-    const caption = v => runner(v.captions[i], url).check(undefined, r => assert.equal(r.status, 200)).body;
-    assert.equal(caption(rebuilt), caption(previous));
-    if (url.includes('/empty.webvtt')) tails++;
-    else numbered++;
+  function collect(v, rev) {
+    const ok = r => assert.equal(r.status, 200);
+    const list = runner(v.playlist, root + 'index.m3u8?rev=' + rev).check(undefined, ok).body;
+    const links = list.split('\n').filter(line => line.startsWith('https://'));
+    if (v === rebuilt) assert.equal(links.length, 1);
+    const duration = [...list.matchAll(/^#EXTINF:([0-9.]+),/gm)]
+      .reduce((sum, m) => sum + Math.round(Number(m[1])*1e6), 0);
+    const cues = links.flatMap(link => runner(v.captions[i], link).check(undefined, ok)
+      .body.replaceAll('\r','').trimEnd().split(/\n{2,}/).slice(1));
+    return {duration, cues};
+  }
+  const old = collect(previous, 'itunes-zh-u2');
+  const single = collect(rebuilt, 'itunes-zh-full1');
+  assert.equal(single.duration, old.duration);
+  assert.deepEqual(single.cues, [...new Set(old.cues)]);
+  for (const v of versions) {
+    const row = cp.execFileSync(process.execPath, ['--expose-gc', __filename, '--pass', f.slug, v.name], {encoding:'utf8'});
+    console.log(row.trim());
   }
 }
-console.log('Compared to playback fix: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');
