@@ -30,3 +30,4 @@ jobs:
           node independent/v2/benchmark.cjs
           python -X utf8 -B independent/v2/package.py
           git diff --exit-code -- independent/v2
+      - run: python -X utf8 -B independent/single-62/verify.py
