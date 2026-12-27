@@ -43,3 +43,9 @@ python -m layout.publish --mode independent --commit "$MODULE_SHA" --module "ind
 2. replacement 沿用原构建器和测试，脚本使用原目录的 *_zh.js 或 subtitle.js，响应规则必须包含对应 P数字_A数字，脚本也须包含同一资源。构建器输出中的 main 必须在候选模块中改为实际脚本提交再提交模块。禁止发布漂移引用。
 3. independent 使用原编译器和独立批次目录，保留 Master 双规则、Playlist 和逐片 Caption。先提交 dist 下 master.js、playlist.js、<slug>.caption.js，再以同一完整脚本提交固定模块引用，按原 verify.py 的临时复编流程对比。新批次另做测试，保留原 62 包和测试不动。
 4. 每个脚本提交必须是模块提交的祖先且模块树中同路径文件字节、类型一致。模块版本须经审查，检查程序不会执行候选提交的脚本，也无法替代授权核查和真机测试。
+
+## 目录检查与发布
+
+* 源文件只在原构建目录维护。catalog.json 及 sources/common/inputs.json 定义首批源文件路径，releases/ 锁定分发依赖。运行 python -m layout.view --export ../sources 创建只供查看的规范视图，python -m layout.view --check ../sources 检查缺失、多余、链接及字节差异。不得编辑视图或把它上传。已装配的双模式目录可直接检查其 sources 子目录。
+* tests/test_dual_layout.py 检查源视图及历史依赖，tests/test_publish.py 检查动态装配，tests/test_upload.py 检查上传保护与恢复。三者纳入现有 CI。
+* [下载包校验值、本机供应器接口、预演及恢复](UPLOAD.md)。本目录的 upload.py 为可选本机入口，package.py 和 publish.py 始终只读远端。

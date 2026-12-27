@@ -1,5 +1,7 @@
 # 个人影视中文字幕
 
+[双方案实验分支 · 目录与新电影构建](layout/README.md) · [版本校验、预演与恢复](layout/UPLOAD.md)
+
 统一 Shadowrocket 模块（导入一次，新增电影后刷新模块）：
 
 https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/shadowrocket/subtitles.module

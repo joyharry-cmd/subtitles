@@ -55,3 +55,19 @@ class DualLayout(unittest.TestCase):
                 self.assertTrue(url.startswith(pkg.RAW.encode()), name)
                 spec = url.decode()[len(pkg.RAW):].replace('/', ':', 1)
                 self.assertTrue(pkg.blob(spec), name)
+
+    def test_source_view(self):
+        from tempfile import TemporaryDirectory
+        from layout.view import view
+        with TemporaryDirectory() as folder:
+            root = Path(folder)/'sources'
+            view(root, export=True)
+            view(root)
+            with self.assertRaises(FileExistsError):
+                view(root, export=True)
+            (root/'common/independent/master.in').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'different source'):
+                view(root)
+            (root/'extra').write_bytes(b'')
+            with self.assertRaisesRegex(ValueError, 'unexpected'):
+                view(root)
