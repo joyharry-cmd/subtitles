@@ -79,7 +79,8 @@ class Review(unittest.TestCase):
                     upload.plan(root, 'https://example.invalid', checksum)
                 with self.assertRaises(pre.ReviewRequired):
                     upload.transfer(rows, 'https://example.invalid', provider=provider, get=get,
-                                    execute=True, allow_public_read_copy=True, reviewed_sha256=checksum)
+                                    execute=True, rights_reviewed=True, allow_public_read_copy=True,
+                                    reviewed_sha256=checksum)
                 provider.assert_not_called()
                 get.assert_not_called()
 

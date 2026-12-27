@@ -4,6 +4,11 @@ permissions:
   contents: read
 jobs:
   validate:
+    # Explicit metadata-only pushes on this isolated branch have their own acceptance workflow.
+    if: >-
+      github.event_name != 'push' ||
+      github.ref != 'refs/heads/experiments/dual-layout-v1' ||
+      !startsWith(github.event.head_commit.message, 'metadata-only:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

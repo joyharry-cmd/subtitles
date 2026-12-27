@@ -112,6 +112,20 @@ def save(root, report, selected):
     pkg.write(directory/'audit.json', audit)
     if report['blocked'] or not selected:
         raise ReviewRequired(mode+' blocked or empty. See audit.json in '+version)
+    candidate = candidate_data(report, selected)
+    pkg.write(directory/'candidate.json', encoded(candidate))
+    return directory
+
+
+def candidate_data(report, selected):
+    mode = report['mode']
+    version = pkg.digest(encoded(report))
+    require(mode in pkg.MODES and not report['blocked'] and selected, 'blocked or empty review')
+    require(report['uploadable'] is False and report['rights_verified'] is False,
+            'unexpected approval in metadata')
+    expected = [{k: r[k] for k in ('slug', 'resource', 'config', 'config_sha256')}
+                for r in report['records'] if r['status'] == 'declared' and not r['issues']]
+    require(selected == expected and len(selected) == report['selected'], 'selection mismatch')
     names = (['common/master.js', 'common/playlist.js'] if mode == 'independent' else [])
     names.extend('movies/'+r['slug']+'/caption.js' for r in selected)
     names.append(mode+'.module')
@@ -120,8 +134,21 @@ def save(root, report, selected):
                      destination_template='release/v1/'+mode+'/<new-module-commit>/',
                      rights_verified=False, uploadable=False, resources=selected,
                      relative_objects=names)
-    pkg.write(directory/'candidate.json', encoded(candidate))
-    return directory
+    return candidate
+
+
+def verify(directory, mode, commit, module, exclude, sha256):
+    """Compare to independently supplied mode, source, exclusion set and candidate digest."""
+    report, selected = review(mode, commit, module, exclude)
+    audit = encoded(report)
+    version = pkg.digest(audit)
+    require(directory.name == version and directory.parent.name == mode, 'mode or version mismatch')
+    for path in (directory, directory/'audit.json', directory/'candidate.json'):
+        require(not path.is_symlink(), 'linked candidate')
+    require((directory/'audit.json').read_bytes() == audit, 'audit mismatch')
+    candidate = (directory/'candidate.json').read_bytes()
+    require(pkg.digest(candidate) == sha256, 'candidate digest mismatch')
+    require(candidate == encoded(candidate_data(report, selected)), 'candidate metadata mismatch')
 
 
 def main():
@@ -130,9 +157,20 @@ def main():
     parser.add_argument('--commit', help='Default is the frozen module commit for this mode')
     parser.add_argument('--module')
     parser.add_argument('--exclude', action='append', default=[], metavar='SLUG')
-    parser.add_argument('--out', type=Path, required=True)
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument('--out', type=Path)
+    destination.add_argument('--verify', type=Path, metavar='VERSION_DIRECTORY')
+    parser.add_argument('--sha256', help='independently reviewed candidate.json digest')
     args = parser.parse_args()
     commit = args.commit or pub.DEFAULTS[args.mode]['version']
+    if args.verify:
+        if not args.sha256:
+            parser.error('--verify requires --sha256')
+        verify(args.verify, args.mode, commit, args.module, args.exclude, args.sha256)
+        print(args.mode, 'candidate metadata verified. No publication approval.')
+        return
+    if args.sha256 is not None:
+        parser.error('--sha256 requires --verify')
     report, selected = review(args.mode, commit, args.module, args.exclude)
     directory = save(args.out, report, selected)
     print(directory, len(selected), 'metadata candidates. Manual review required. No uploads.')

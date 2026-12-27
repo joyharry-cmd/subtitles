@@ -85,10 +85,11 @@ def confirm_missing(client, bucket, key):
     raise ValueError('existing non-public object')
 
 
-def transfer(rows, origin, *, execute=False, provider=None, get=public_get,
+def transfer(rows, origin, *, execute=False, provider=None, get=public_get, rights_reviewed=False,
              allow_public_read_copy=False, reviewed_sha256=None):
     """Public API also validates in-memory rows supplied outside the CLI."""
     if execute:
+        require(rights_reviewed is True, 'manual rights review required')
         pkg.check_origin(origin)
         manifest = pkg.manifest_bytes(rows)
         require(pkg.digest(manifest) == reviewed_sha256, 'manifest digest mismatch')
@@ -160,12 +161,15 @@ def main():
     parser.add_argument('--sha256')
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--provider', type=Path)
+    parser.add_argument('--confirm-rights-review', action='store_true',
+                        help='Confirm manual distribution rights review for every entry of this exact manifest')
     parser.add_argument('--allow-public-read-copy', action='store_true',
                         help='Confirm authorization to create public-read copies of this reviewed manifest only')
     args = parser.parse_args()
     if args.execute:
         require(args.provider and args.sha256 and re.fullmatch('[0-9a-f]{64}', args.sha256),
                 'execution requires trusted provider and reviewed manifest digest')
+        require(args.confirm_rights_review, 'manual rights review required')
         script = args.provider.resolve(strict=True)
         require(args.provider.is_absolute() and script.suffix == '.py' and
                 not script.is_relative_to(pkg.ROOT) and
@@ -185,7 +189,7 @@ if __name__ == '__main__':
     except Exception as exc:
         # SDK exceptions can contain signed request details. Never print them.
         message = str(exc) if type(exc) in (ValueError, Forbidden) and str(exc) in {
-            'manifest digest mismatch', 'unexpected manifest entry', 'corrupt object',
+            'manual rights review required', 'manifest digest mismatch', 'unexpected manifest entry', 'corrupt object',
             'destination conflict', 'public read-back mismatch', 'source not public or changed',
             'versioning unknown or configured', 'public GET failed',
             'execution requires trusted provider and reviewed manifest digest',

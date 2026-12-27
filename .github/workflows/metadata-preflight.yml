@@ -1,0 +1,42 @@
+name: Metadata preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiments/dual-layout-v1]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.head_commit.message, 'metadata-only:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /layout/*.py
+            /layout/releases/*.json
+            /docs/release-review/
+            /tests/test_preflight.py
+            /tests/test_metadata_ci.py
+            /tests/test_upload.py
+            /tests/test_public_copy.py
+            /movies/*/config.json
+            /independent/single-62/*.config.json
+            /independent/single-62/dist/independent-unified.module
+            /shadowrocket/subtitles.module
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check frozen tree IDs and metadata, then exercise simulated transfers
+        env:
+          PREFLIGHT_FROZEN_TREE: '1'
+        run: |
+          set -eu
+          python -B -S -m layout.check_metadata
+          git diff --exit-code -- layout docs/release-review tests

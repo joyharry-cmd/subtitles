@@ -1,11 +1,11 @@
 # v1 分发与恢复
 
-> **冻结快照暂停发布。** [授权预检、两份候选清单与复现步骤](../docs/release-review/README.md)。下文首批包与摘要只用于历史核对。两份冻结版本均无法通过当前发布预检，禁止据此再次公开。离线预演也会拒绝旧包。新版本须逐项人工核实分发权。
+> **129 对象旧包及两份旧分包不可上传。** [授权预检、两份候选清单与复现步骤](../docs/release-review/README.md)。下文首批包与摘要只用于历史核对。两份冻结版本均无法通过当前发布预检，禁止据此再次公开。离线预演也会拒绝旧包。新版本须逐项人工核实分发权。
 
 
 从可信的完整克隆根目录运行，使用 Python 3.11。包目录应含 upload.json 和 objects/，也可含 SHA256SUMS。解压至仓库外的空目录，勿从分发包加载可执行代码。仅发布已获授权且公开的版本。未通过真机验收的实验版本继续标记为实验，不切换订阅。
 
-## 首批交付
+## 历史归档（不可上传）
 
 | 项目 | SHA |
 | --- | --- |
@@ -14,7 +14,9 @@
 | 双模式 upload.json | c61d8cdfa1d0314b67b62fe07da7a52cee4c66dc1cd3bc7816bb8e8fb2912506 |
 | subtitles-v1-807ad773-4adf1037.zip | dbe7196355e4589ee1c4a70855a9c7088f7f2c21da7f16ceee74f29c7a12baa6 |
 
-## 本机操作
+## 仅适用于通过审核的新版本
+
+--confirm-rights-review 表示操作者已按当前清单逐项人工核实实际分发权。程序只检查确认和声明是否齐全，无法验证法律权利。缺少确认时在载入供应器前拒绝执行。此选项不能覆盖配置拒绝、空证据、未声明、摘要不匹配或旧包禁令。公开只读副本仍需额外的 --allow-public-read-copy。
 
 默认预演完全离线，不载入 SDK 或凭据。工具按发布版本从 Git 重新装配，对比清单顺序、键、哈希、大小与对象字节。包里的额外文件不参与上传。动态批次需先独立审核并保存该批次清单的 SHA-256。禁止从待上传的未知包直接取值作为审批依据。
 
@@ -27,7 +29,7 @@ python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256
 本机受信任的 Python 供应器文件必须在仓库及包目录外，使用绝对路径。实现无参数 get_client()，返回本机已有授权的 qcloud_cos.CosS3Client，使用原桶所在区域、HTTPS 和官方端点。不得打印密钥、签名或 SDK 调试日志。供应器是本机可执行代码，必须由操作者自行信任，不能取自上传包。仅当已有授权支持读取桶版本状态、服务端禁止覆盖、指定前缀的 PutObject 和匿名公开读取时执行。默认不设置对象 ACL，任何模式均不修改桶配置、桶权限或已有对象。版本状态未知、已开启或暂停时停止。
 
 ```powershell
-python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --execute
+python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute
 ```
 
 默认执行流程如下。
@@ -42,7 +44,7 @@ python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256
 只有在操作者已逐字节审核清单、拥有发布授权、明确同意将本次清单内的新版本对象对所有人开放读取时，才可同时使用以下两个开关。每次执行均需本次授权。保持原始 upload.json 格式和对象顺序，使用独立核对过的 SHA-256。仅希望发布一种模式时先按模式单独装配并重新审核对应清单。不得用双模式清单授权单个文件。
 
 ```powershell
-python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --execute --allow-public-read-copy
+python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute --allow-public-read-copy
 ```
 
 * 单独添加 --allow-public-read-copy 仍为离线预演。仅 --execute 保持默认行为，匿名目标 403 即停，PUT 不指定 ACL。没有自动切换。
