@@ -79,7 +79,7 @@ for(const [i,f] of films.entries()){
  '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://example/key",KEYFORMAT="com.apple.streamingkeydelivery"'];
  for(const p of ['ap','fa','ak']){
   const path='PATHWAY-ID="'+p+'"';
-  const uri='https://vod-'+p+'-amt.tv.apple.com/itunes-assets/'+(f.directory||'test')+'/'+f.segment.slice(0,-1)+'_B3.m3u8';
+  const uri='https://vod-'+p+'-amt.tv.apple.com/itunes-assets/test/'+f.segment.slice(0,-1)+'_B3.m3u8';
   lines.push('#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s'+p+'",LANGUAGE="'+f.language+'",'+path+',URI="'+uri+'"',
     '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s'+p+'",LANGUAGE="de",'+path+',URI="de.m3u8"');
   for(const k of [1,2]){

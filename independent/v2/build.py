@@ -9,14 +9,36 @@ REV = 'itunes-zh-u2'
 MODULE = 'independent-unified.module'
 BASE = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/'
 HEADER = 'WEBVTT\r\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\r\n\r\n'
-DIRECTORY = r'HLSVideo\d{2,4}/v4/(?:[a-f0-9]{2}/){3}[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}'
 
 
-def extract(folder):
-    script, = folder.glob('*_zh.js')
-    text = script.read_text(encoding='utf-8')
-    data = json.JSONDecoder().raw_decode(re.split(r'(?:segments|parts)\s*=\s*', text, 1)[1])[0]
-    return data
+def movie_catalog():
+    records = {}
+    for path in sorted((ROOT/'movies').glob('*/config.json')):
+        cfg = json.loads(path.read_text(encoding='utf-8'))
+        slug = path.parent.name.lower().replace('.', '').removeprefix('itunes-movie-')
+        program, asset = re.fullmatch(r'P([0-9]+)_A([0-9]+)', cfg['resource']).groups()
+        assert slug not in records and re.fullmatch('[a-z0-9-]+', slug)
+        records[slug] = (dict(slug=slug, program=program, asset=asset, language=cfg['language']), cfg)
+    return records
+
+
+def segment_stem_pattern(film):
+    base = f"P{film['program']}_A{film['asset']}_{film['language']}_subtitles"
+    return re.escape(base) + r'(?:_V[1-9][0-9]*)?'
+
+
+def caption_list(captions):
+    return isinstance(captions, list) and bool(captions) and all(isinstance(body, str) for body in captions)
+
+
+def read_film(path, spec):
+    film = json.loads(path.read_text(encoding='utf-8'))
+    assert set(film) == set(spec) | {'segment', 'timeline', 'captions'}, path.stem
+    assert all(film[key] == value for key, value in spec.items()), path.stem
+    assert re.fullmatch(segment_stem_pattern(spec)+'-', film['segment']), path.stem
+    assert isinstance(film['timeline'], list) and all(isinstance(tag, str) for tag in film['timeline']), path.stem
+    assert caption_list(film['captions']), path.stem
+    return film
 
 
 def ms(time):
@@ -74,40 +96,20 @@ def build(ref, extra=(), out=OUT):
         raise RuntimeError('Validation requires normal Python mode')
     assert re.fullmatch('[0-9a-f]{40}|LOCAL', ref)
     assets, purchases, playlists, captions = {}, {}, {}, {}
+    records = movie_catalog()
     for path in sorted([*HERE.glob('[0-9]*.json'), *extra]):
-        film = json.loads(path.read_text(encoding='utf-8'))
-        slug = film['slug']
-        assert slug==path.stem and re.fullmatch('[a-z0-9-]+',slug)
-        folder, = [p.parent for p in (ROOT/'movies').glob('*/config.json') if p.parent.name.lower().replace('.','')=='itunes-movie-'+slug]
-        cfg = json.loads((folder/'config.json').read_text(encoding='utf-8'))
+        slug = path.stem
+        spec, cfg = records[slug]
+        film = read_film(path, spec)
         assert cfg.get('publish_authorized') is not False and cfg.get('enabled')
         if path.parent != HERE:
             assert ref=='LOCAL' and out!=OUT and cfg.get('publish_authorized') is True and cfg.get('rights_evidence')
         assert slug not in assets
-        assert all(re.fullmatch(r'\d+', film[key], re.ASCII) for key in ('program', 'asset'))
         purchase = film['program']+':'+film['asset']
         assert purchase not in purchases
-        assert cfg['resource']=='P'+film['program']+'_A'+film['asset']
-        assert cfg['language']==film['language']
-        segment = re.escape(cfg['resource']+'_'+cfg['language']+'_subtitles')
-        assert re.fullmatch(segment+r'(?:_V2)?-', film['segment']) and film['segment'] in cfg['rule']
-        if 'directory' in film:
-            assert re.fullmatch(DIRECTORY, film['directory'])
-        parts = extract(folder)
-        if isinstance(parts,dict):
-            prefix = '/itunes-assets/'+film['directory']+'/'+film['segment']
-            indexed = {}
-            for url,body in parts.items():
-                match = re.fullmatch(r'https://vod-(ap|ak|fa)-amt\.tv\.apple\.com'+re.escape(prefix)+r'(\d+)\.webvtt',url)
-                assert match
-                indexed[int(match[2])] = body
-            parts = [indexed[i] for i in range(len(parts))]
-        elif 'directory' in film and slug!='2014-interstellar':
-            assert '/'+film['directory']+'/'+film['segment'] in cfg['rule'].replace('\\/','/').replace('\\-','-')
-        else:
-            assert slug=='2017-coco' or (slug=='2014-interstellar' and 'directory' in film)
+        parts = film['captions']
         root = BASE+slug+'/'
-        playlists[root+'index.m3u8?rev='+REV] = timeline(film.pop('timeline'),parts,slug)
+        playlists[root+'index.m3u8?rev='+REV] = timeline(film['timeline'],parts,slug)
         table = {root+str(i)+'.webvtt?rev='+REV:v for i,v in enumerate(parts)}
         table[root+'empty.webvtt?rev='+REV] = HEADER
         name = slug+'.caption.js'

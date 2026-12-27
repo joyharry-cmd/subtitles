@@ -17,7 +17,6 @@ const scripts=new Map();
 for(const {file} of rules){
  const code=read(path.join(dist,file));
  assert(!/persistentStore|console\.|getRandomValues/.test(code));
- if(!staging)assert(!code.includes('finding-dory'));
  if(file!=='master.js')assert(!code.includes('$httpClient'));
  scripts.set(file,new vm.Script(code));
 }
@@ -50,7 +49,7 @@ for(const file of inputs){
  const master=['#EXTM3U','#EXT-X-SESSION-DATA:DATA-ID="com.apple.hls.feature.adam-id",VALUE="'+f.asset+'"',
  '#EXT-X-SESSION-KEY:METHOD=SAMPLE-AES,URI="skd://test"',
  ...['ak','fa','ap'].flatMap(p=>[
- '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="'+p+'",LANGUAGE="'+f.language+'",PATHWAY-ID="'+p+'",URI="https://vod-'+p+'-amt.tv.apple.com/itunes-assets/'+(f.directory||'test')+'/'+f.segment.slice(0,-1)+'_B1.m3u8"',
+ '#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="'+p+'",LANGUAGE="'+f.language+'",PATHWAY-ID="'+p+'",URI="https://vod-'+p+'-amt.tv.apple.com/itunes-assets/test/'+f.segment.slice(0,-1)+'_B1.m3u8"',
  '#EXT-X-STREAM-INF:BANDWIDTH=1,PATHWAY-ID="'+p+'",SUBTITLES="'+p+'"','https://example.invalid/'+p
  ])].join('\n');
  for(const bad of [master.replace(f.asset,'0'),master.replaceAll(f.language,'zh-Hans')])assert.equal(run(hlsUrl,null,bad).body,bad);

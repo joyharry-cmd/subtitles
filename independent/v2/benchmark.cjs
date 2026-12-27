@@ -8,14 +8,16 @@ const {performance} = require('node:perf_hooks');
 process.chdir(__dirname);
 
 const git = (ref, file) => cp.execFileSync('git', ['show', ref + ':' + file], {encoding: 'utf8'});
-const pinned = '03d36f3beabf4f8f8dfba0a92d769d6473070c17';
+const pinned = 'd4bed16cd52d4e9f5144b5044d449da3b74cbf6e';
 const base = 'independent/v2/dist/';
 const films = fs.readdirSync('.').filter(name => /^\d.*\.json$/.test(name))
   .map(name => JSON.parse(fs.readFileSync(name, 'utf8')));
-const unified = {name: 'Unified', master: git(pinned, base + 'master.js'), playlist: git(pinned, base + 'playlist.js')};
-const lite = {name: 'Lite', master: fs.readFileSync('dist/master.js', 'utf8'),
+const previous = {name: 'Pinned', master: git(pinned, base + 'master.js'), playlist: git(pinned, base + 'playlist.js')};
+const rebuilt = {name: 'Rebuilt', master: fs.readFileSync('dist/master.js', 'utf8'),
   playlist: fs.readFileSync('dist/playlist.js', 'utf8')};
-const versions = [unified, lite];
+assert.equal(rebuilt.master, previous.master);
+assert.equal(rebuilt.playlist, previous.playlist);
+const versions = [previous, rebuilt];
 const playlistRoot = 'https://hls-amt.itunes.apple.com/__apple_movie_zh/';
 const utsUrl = 'https://uts-api.itunes.apple.com/uts/v2/home';
 
@@ -55,7 +57,7 @@ const large = JSON.stringify({data: {shelves: [{items: [...filler, ...offers]}]}
 const other = JSON.stringify({data: {shelves: [{items: filler}]}});
 const film = films[0];
 const variants = ['ap', 'fa', 'ak'].flatMap(path => {
-  const directory = film.directory || 'test';
+  const directory = 'test';
   const native = 'https://vod-' + path + '-amt.tv.apple.com/itunes-assets/' +
     directory + '/' + film.segment.slice(0, -1) + '_B3.m3u8';
   return [
@@ -134,16 +136,17 @@ for (const item of measure) {
 let numbered = 0, tails = 0;
 for (const f of films) {
   const root = playlistRoot + f.slug + '/';
-  const list = (v, rev) => runner(v.playlist, root + 'index.m3u8?rev=' + rev).check(0, r => assert.equal(r.status, 200)).body;
-  const oldList = list(unified, 'itunes-zh-u1'), newList = list(lite, 'itunes-zh-u2');
-  assert.equal(newList.replaceAll('?rev=itunes-zh-u2', '?rev=itunes-zh-u1'), oldList);
+  const list = v => runner(v.playlist, root + 'index.m3u8?rev=itunes-zh-u2').check(0, r => assert.equal(r.status, 200)).body;
+  const newList = list(rebuilt);
+  assert.equal(newList, list(previous));
   const filename = f.slug + '.caption.js';
   const oldScript = git(pinned, base + filename), newScript = fs.readFileSync('dist/' + filename, 'utf8');
+  assert.equal(newScript, oldScript);
   for (const url of newList.split('\n').filter(line => line.startsWith('https://'))) {
     const caption = (code, uri) => runner(code, uri).check(0, r => assert.equal(r.status, 200)).body;
-    assert.equal(caption(newScript, url), caption(oldScript, url.replace('itunes-zh-u2', 'itunes-zh-u1')));
+    assert.equal(caption(newScript, url), caption(oldScript, url));
     if (url.includes('/empty.webvtt')) tails++;
     else numbered++;
   }
 }
-console.log('Compared to pinned unified release: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');
+console.log('Compared to pinned lightweight release: ' + numbered + ' numbered segments and ' + tails + ' tail entries.');

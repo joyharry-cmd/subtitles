@@ -6,9 +6,10 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from build import DIRECTORY as DIR, ROOT, HERE, build, extract, timeline
+from build import HERE, build, caption_list, movie_catalog, read_film, segment_stem_pattern, timeline
 
 HOST = r'https://vod-(?:ap|ak|fa)-amt\.tv\.apple\.com/itunes-assets/'
+DIRECTORIES = r'(?:[A-Za-z0-9._~-]+/)*'
 RESOURCE = r'P[0-9]+_A[0-9]+'
 PATHS = {'ap','ak','fa'}
 
@@ -42,35 +43,13 @@ def attrs(line):
 
 def catalog():
     result = {}
-    for path in sorted((ROOT/'movies').glob('*/config.json')):
-        c = json.loads(path.read_text(encoding='utf-8'))
-        slug = path.parent.name.lower().replace('.','').removeprefix('itunes-movie-')
+    for slug, (spec, c) in movie_catalog().items():
         resource = c['resource']
-        program, asset = resource[1:].split('_A')
-        stem = resource+'_'+c['language']+'_subtitles'
-        if stem+'_V2-' in c['rule']:
-            stem += '_V2'
-        assert stem+'-' in c['rule'] and resource not in result
-        parts = extract(path.parent)
-        directory = None
-        if isinstance(parts,dict):
-            ordered = {}
-            for url,body in parts.items():
-                m = re.fullmatch(HOST+'('+DIR+')/'+re.escape(stem)+r'-(\d+)\.webvtt',url)
-                assert m and directory in (None,m[1])
-                directory = m[1]
-                ordered[int(m[2])] = body
-            parts = [ordered[i] for i in range(len(parts))]
-        else:
-            m = re.search('/itunes-assets/('+DIR+')/'+re.escape(stem)+'-',c['rule'].replace('\\/','/').replace('\\-','-'))
-            if m:
-                directory = m[1]
-        film = dict(slug=slug,program=program,asset=asset,language=c['language'],segment=stem+'-')
-        if directory:
-            film['directory'] = directory
-        existing = (HERE/(slug+'.json')).is_file()
+        assert resource not in result
+        path = HERE/(slug+'.json')
+        existing = read_film(path, spec) if path.is_file() else None
         allowed = c.get('enabled') and c.get('publish_authorized') is True and bool(c.get('rights_evidence'))
-        result[resource] = (film,parts,existing,allowed)
+        result[resource] = (spec, existing, allowed)
     return result
 
 
@@ -95,8 +74,9 @@ def master(text,film):
             if a.get('LANGUAGE')!=film['language'] or a.get('FORCED','NO')!='NO':
                 continue
             uri = a.get('URI','').split('?')[0]
-            match = re.fullmatch(HOST+'('+DIR+')/('+re.escape(film['segment'][:-1])+r'_B\d+\.m3u8)',uri)
-            need(match and path and uri.startswith(f'https://vod-{path}-amt.tv.apple.com/'),
+            match = re.fullmatch(HOST+'('+DIRECTORIES+')('+segment_stem_pattern(film)+r'_B\d+\.m3u8)',uri)
+            need(match and not {'.', '..'}.intersection(match[1].split('/')) and
+                 path and uri.startswith(f'https://vod-{path}-amt.tv.apple.com/'),
                  'Master 字幕路径、资源或版本不符')
             tracks.add(match.groups())
             groups.add((path, group))
@@ -107,7 +87,6 @@ def master(text,film):
     need(ids==[film['asset']], '购买版 Master 资产不符')
     need(len(tracks)==1,'Master 缺唯一同版本字幕轨')
     directory,filename = tracks.pop()
-    need(directory==film.get('directory',directory),'Master 目录不符')
     need(len(variants)==3 and {p for p,g in variants}==PATHS and len({g for p,g in variants})==3
          and variants<=groups,'Master 缺匹配的 ap/fa/ak 字幕组')
     return directory,filename
@@ -135,7 +114,7 @@ def media(text,film,parts,directory):
         tags.append(lines[index])
         name = 'empty.webvtt' if tail else film['segment']+str(number)+'.webvtt'
         uri = lines[index+1].split('?')[0]
-        need(uri==name or re.fullmatch(HOST+re.escape(directory+'/'+name),uri),'资源、版本、目录、分段编号或尾段不符')
+        need(uri==name or re.fullmatch(HOST+re.escape(directory+name),uri),'资源、版本、目录、分段编号或尾段不符')
         index += 2
     need(index==len(lines)-1,'额外分段或标签')
     peak=max(float(tag[8:-1]) for tag in tags if tag.startswith('#EXTINF:'))
@@ -148,13 +127,13 @@ def media(text,film,parts,directory):
     return tags
 
 
-def check_report(path,film,filename,parts,tags):
+def check_report(path,film,directory,filename,parts,tags):
     report = json.loads(read(path))
     track = report['track']
     tails = tags.count('#EXT-X-DISCONTINUITY')
     need(str(track['movie_id'])==film['program'] and str(track['asset_id'])==film['asset']
          and track['language']==film['language']
-         and re.fullmatch(HOST+re.escape(film['directory']+'/'+filename),track['track'].split('?')[0])
+         and re.fullmatch(HOST+re.escape(directory+filename),track['track'].split('?')[0])
          and report['mapping']=='MPEGTS:900000,LOCAL:00:00:00.000'
          and report['segments']==len(parts) and report['playlist_segments']==len(parts)+tails
          and report['trailing_placeholders']==tails and report['cue_counts']==[s.count('-->') for s in parts],
@@ -203,7 +182,7 @@ def ingest(source,out):
     staged = out/'inputs'
     staged.mkdir()
     rows = []
-    for resource,(film,parts,existing,allowed) in records.items():
+    for resource,(film,existing,allowed) in records.items():
         candidates = []
         errors = set()
         for path in status[resource] if existing or allowed else []:
@@ -214,19 +193,23 @@ def ingest(source,out):
                 masters = files[path.parent]
                 need(len(masters)==1,'同目录需唯一购买版 Master')
                 directory,filename = master(read(masters[0]),film)
-                if not film.get('directory') and not existing:
-                    need(path.name==filename and (path.parent/'report.json').is_file(),'缺锁定目录，需原始文件名和工厂报告')
                 if re.match(RESOURCE,path.name):
                     need(path.name==filename,'文件名与 Master 不符')
-                candidate = dict(film,directory=directory)
-                tags = media(read(path),film,parts,directory)
+                segment = filename.rsplit('_B',1)[0]+'-'
+                if existing:
+                    need(segment==existing['segment'],'与已验证字幕资源版本冲突')
+                captions_file = path.parent/'captions.json'
+                need(existing or captions_file.is_file(),'缺规范 captions.json')
+                parts = existing['captions'] if existing else json.loads(read(captions_file))
+                need(caption_list(parts),'captions.json 须为按编号排序的 WebVTT 字符串数组')
+                candidate = dict(film,segment=segment)
+                tags = media(read(path),candidate,parts,directory)
                 report = path.parent/'report.json'
                 if report.exists():
-                    check_report(report,candidate,filename,parts,tags)
+                    check_report(report,candidate,directory,filename,parts,tags)
                 if existing:
-                    baseline=json.loads((HERE/(film['slug']+'.json')).read_text())
-                    need(tags==baseline['timeline'],'与已验证时间轴冲突')
-                candidates.append(dict(candidate,timeline=tags))
+                    need(tags==existing['timeline'],'与已验证时间轴冲突')
+                candidates.append(dict(candidate,timeline=tags,captions=parts))
             except Reject as err:
                 errors.add(str(err))
             except (OSError,ValueError,KeyError,TypeError,AttributeError,RecursionError):
@@ -242,18 +225,20 @@ def ingest(source,out):
         else:
             state = '本地候选，待发布验证'
             (staged/(film['slug']+'.json')).write_text(json.dumps(candidates[0],indent=2)+'\n',encoding='utf-8')
-        action = '；'.join(sorted(errors)) or ('核对真机与授权' if candidates else '补齐同目录购买版 Master 和字幕 VOD')
+        action = '；'.join(sorted(errors)) or ('核对真机与授权' if candidates else '补齐购买版 Master、字幕 VOD 和规范字幕')
         if not candidates and not errors and hints[resource]:
             action = '发现'+'、'.join(sorted(hints[resource]))+'；'+action
         if existing and not errors:
             action = '无需导入'
         elif not allowed and not existing:
             action = '保留隔离'
-        rows.append([resource,film['slug'],film['segment'],film.get('directory','需从 Master 核验'),len(parts),
+        accepted = existing or (candidates[0] if state.startswith('本地候选') else None)
+        rows.append([resource,film['slug'],accepted['segment'] if accepted else '',
+                     len(accepted['captions']) if accepted else '',
                      '配置已声明' if allowed else '无明确发布声明',state,action])
     with (out/'report.csv').open('w',encoding='utf-8-sig',newline='') as f:
         writer=csv.writer(f,lineterminator='\n')
-        writer.writerow(['资源','影片','文件前缀','目录','编号段数','授权','状态','下一步'])
+        writer.writerow(['资源','影片','文件前缀','编号段数','授权','状态','下一步'])
         writer.writerows(rows)
     extra = list(staged.glob('*.json'))
     if extra:
