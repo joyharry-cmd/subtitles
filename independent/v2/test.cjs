@@ -102,6 +102,9 @@ for(const file of inputs){
   return out;
  }
  checkGroups(ccOnly,paths,true);
+ const noCC=ccOnly.split('\n').filter(l=>!l.startsWith('#EXT-X-MEDIA:TYPE=CLOSED-CAPTIONS')).join('\n');
+ checkGroups(noCC.replace(/,CLOSED-CAPTIONS="[^"]+"/g,',CLOSED-CAPTIONS=NONE'),paths,true);
+ checkGroups(noCC.replace(/,CLOSED-CAPTIONS="[^"]+"/g,''),paths,true);
  // Still supports a single pathway (and standard HLS without any PATHWAY-ID).
  checkGroups([...masterHeader,...cc(['fa'])].join('\n'),['fa'],true);
  checkGroups([...masterHeader,...cc(['ap'])].join('\n').replaceAll(',PATHWAY-ID="ap"',''),[''],true);

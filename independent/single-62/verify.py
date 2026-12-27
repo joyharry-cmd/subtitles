@@ -3,7 +3,7 @@ import json, shutil, subprocess, sys, tempfile
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent/'v2'
-PIN = '4504921849f3612a67e100e57e98af6530afea06'
+PIN = 'bc7c15ae6d726e1707a0bbb84947b9ce30245342'
 DIST = HERE/'dist'
 MODULE = 'independent-unified.module'
 PREFIX = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'
