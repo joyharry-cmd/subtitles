@@ -108,6 +108,12 @@ def write(path, data):
         out.write(data)
 
 
+def check_origin(origin):
+    require(digest(origin.encode()) ==
+            'f57cc2a8918aeba23f804e7a6bcb04e699d1a40958095d026fdcc75cbaf374d5',
+            'unexpected COS origin')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--origin', required=True, help='Original HTTPS COS origin without trailing slash')
@@ -116,7 +122,7 @@ def main():
     parser.add_argument('--mode', choices=MODES)
     args = parser.parse_args()
     require(args.out or args.verify, 'choose --out or --verify')
-    require(digest(args.origin.encode()) == 'f57cc2a8918aeba23f804e7a6bcb04e699d1a40958095d026fdcc75cbaf374d5', 'unexpected COS origin')
+    check_origin(args.origin)
     rows = [row for mode in ([args.mode] if args.mode else MODES)
             for row in release(mode, args.origin)]
     for old, data, key, _ in rows:
@@ -131,13 +137,17 @@ def main():
         args.out.mkdir(parents=True, exist_ok=False)
         for name, data in sources():
             write(args.out/'sources'/name, data)
-        manifest = []
-        for old, before, key, data in rows:
-            write(args.out/'objects'/key, data)
-            manifest.append(dict(old=old, old_sha256=digest(before), key=key,
-                                 sha256=digest(data), size=len(data)))
-        write(args.out/'upload.json', (json.dumps(manifest, indent=2)+'\n').encode())
-        print('Prepared', len(rows), 'objects. No uploads.')
+        save(args.out, rows)
+
+
+def save(out, rows):
+    manifest = []
+    for old, before, key, data in rows:
+        write(out/'objects'/key, data)
+        manifest.append(dict(old=old, old_sha256=digest(before), key=key,
+                             sha256=digest(data), size=len(data)))
+    write(out/'upload.json', (json.dumps(manifest, indent=2)+'\n').encode())
+    print('Prepared', len(rows), 'objects. No uploads.')
 
 
 if __name__ == '__main__':

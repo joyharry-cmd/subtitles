@@ -27,3 +27,19 @@ PowerShell 把 "$COS_ORIGIN" 改为 "$env:COS_ORIGIN"。可追加 --mode replace
 * 固定 release/subtitles.module 现有 63 条原轨规则，脚本位于 release/movies/。GitHub 模块与 COS 规则顺序、换行和部分文件名不同，必须从对应旧订阅还原。实验 release/tests/independent-single-62-cc-4adf1037/independent-unified-cos.module 有 65 条引用，Master 复用两次，共 64 个脚本。两者旧脚本共 127 份均与固定 Git blob 相同。
 * 64 个资源中 61 个两种模式共有，E.T. 和 Interstellar 仅原轨，Titanic 仅独立。按配置统计，不能推断实际订阅者、设备启用情况或桶内全部对象。其他实验、历史订阅与 Gitee 镜像保持原状。
 * tests/test_dual_layout.py 纳入原 Validate subtitles 工作流，检查 catalog、两份发布清单及仓库非夹具模块的固定 Git 依赖。tests/fixtures/pre-toy.module 为历史测试输入，含外部和浮动引用，禁止纳入上传。完整回归步骤见 ../.github/workflows/validate.yml，建议在一次性工作树执行，原构建器会写本地文件。
+
+## 工厂稳定入口（v1 增量）
+
+从仓库根目录运行，传入已公开、授权、通过 CI 的完整模块提交。无需切换工作树，模块和配置从该提交读取。输出目录须为新目录。命令只装配，不上传。
+
+```sh
+python -m layout.publish --mode replacement --commit "$MODULE_SHA" --origin "$COS_ORIGIN" --out ../replacement-package
+python -m layout.publish --mode independent --commit "$MODULE_SHA" --module "independent/${BATCH}/dist/independent-unified.module" --origin "$COS_ORIGIN" --out ../independent-package
+```
+
+第二条命令先将 BATCH 设为单层小写短横线批次名，缺省 single-62。固定快照的两个 SHA 走原清单，保证旧 COS 顺序和换行不变。新版本按 Git 模块原字节仅替换脚本路径。upload.json 结构不变，old 在快照中为 COS 旧键，在新批次中为同仓库 Git 的 40 位 SHA/路径。只有 objects/<key> 可以分发。
+
+1. 新电影先在授权环境确认发行资源、字幕授权和既有 slug。使用 movies/iTunes-Movie-*/config.json 共享资源记录，避免重复。仅独立版资源也可使用批次目录下 <slug>.config.json，二者不可并存。冻结 catalog.json 仅索引首批，不要为新批次覆盖它。
+2. replacement 沿用原构建器和测试，脚本使用原目录的 *_zh.js 或 subtitle.js，响应规则必须包含对应 P数字_A数字，脚本也须包含同一资源。构建器输出中的 main 必须在候选模块中改为实际脚本提交再提交模块。禁止发布漂移引用。
+3. independent 使用原编译器和独立批次目录，保留 Master 双规则、Playlist 和逐片 Caption。先提交 dist 下 master.js、playlist.js、<slug>.caption.js，再以同一完整脚本提交固定模块引用，按原 verify.py 的临时复编流程对比。新批次另做测试，保留原 62 包和测试不动。
+4. 每个脚本提交必须是模块提交的祖先且模块树中同路径文件字节、类型一致。模块版本须经审查，检查程序不会执行候选提交的脚本，也无法替代授权核查和真机测试。
