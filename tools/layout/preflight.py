@@ -46,7 +46,7 @@ def inventory(mode, tree, module):
             require(re.fullmatch(pub.MOVIE + r'/(?:[a-z0-9.-]+_zh|subtitle)\.js', path),
                     'invalid replacement path')
             folder = path.rsplit('/', 1)[0]
-            slug = folder.split('/')[1][13:].lower().replace('.', '')
+            slug = pub.folder_slug(folder)
             extra = None
         else:
             require(path.startswith(batch+'/dist/'), 'mixed batch')

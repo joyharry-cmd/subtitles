@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from layout import upload as up
+from tools.layout import upload as up
 
 ORIGIN = 'https://test.invalid'
 PREFIX = 'release/v1/replacement/'+'1'*40+'/'
@@ -84,8 +84,8 @@ class Upload(unittest.TestCase):
             self.execute()
         self.assertEqual(self.client.put_object.call_count, 1)
 
-    @patch('layout.upload.pkg.check_origin')
-    @patch('layout.upload.generate', return_value=ROWS)
+    @patch('tools.layout.upload.pkg.check_origin')
+    @patch('tools.layout.upload.generate', return_value=ROWS)
     def test_manifest_tampering(self, generate, check):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

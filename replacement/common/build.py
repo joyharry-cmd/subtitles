@@ -42,7 +42,7 @@ def mapping(text):
 def compile_movie(folder,publish=False):
  c=json.loads((folder/'config.json').read_text(encoding='utf-8-sig'))
  if publish:
-  from layout.preflight import issues
+  from tools.layout.preflight import issues
   if issues(c):raise ValueError('Publication permission/evidence required')
  if c.get('legacy'):return c
  data=cues((folder/c['subtitle']).read_text(encoding='utf-8-sig'))
@@ -70,11 +70,11 @@ def build(publish=False):
  module=ROOT/'shadowrocket/subtitles.module'
  previous=module.read_text(encoding='utf-8') if module.exists() else ''
  old_order={line.split(' = ',1)[0]:i for i,line in enumerate(previous.splitlines()) if ' = type=' in line}
- for folder in sorted((ROOT/'movies').iterdir()):
+ for folder in sorted((ROOT/'replacement/movies').iterdir()):
   if not (folder/'config.json').exists():continue
   c=compile_movie(folder,publish)
   if not c.get('enabled',True):continue
-  rules.append(c['rule'] if c.get('legacy') else c['id']+' = type=http-response,engine=webview,pattern='+c['pattern']+',requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/movies/'+folder.name+'/subtitle.js')
+  rules.append(c['rule'] if c.get('legacy') else c['id']+' = type=http-response,engine=webview,pattern='+c['pattern']+',requires-body=1,max-size=2097152,timeout=30,script-path=https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/replacement/movies/'+folder.name+'/subtitle.js')
   hosts.update(c['hosts'])
  out=ROOT/'shadowrocket';out.mkdir(exist_ok=True)
  rules.sort(key=lambda r:old_order.get(r.split(' = ',1)[0],len(old_order)))

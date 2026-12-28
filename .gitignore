@@ -1,6 +1,6 @@
 __pycache__/
-movies/*/input.*
-movies/*/sample*.webvtt
+replacement/movies/*/input.*
+replacement/movies/*/sample*.webvtt
 *.har
 .env
 

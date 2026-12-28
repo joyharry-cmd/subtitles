@@ -185,7 +185,7 @@ if __name__ == '__main__':
     try:
         main()
     except ReviewRequired as exc:
-        raise SystemExit(str(exc) + '. Run python -m layout.preflight for a metadata report.') from None
+        raise SystemExit(str(exc) + '. Run python -m tools.layout.preflight for a metadata report.') from None
     except Exception as exc:
         # SDK exceptions can contain signed request details. Never print them.
         message = str(exc) if type(exc) in (ValueError, Forbidden) and str(exc) in {

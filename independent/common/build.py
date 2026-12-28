@@ -146,7 +146,7 @@ def build(inputs, out):
     if not __debug__:
         raise RuntimeError('Validation requires normal Python mode')
     sys.path.insert(0, str(ROOT))
-    from layout.preflight import issues
+    from tools.layout.preflight import issues
     assets, purchases, playlists, captions = {}, {}, {}, {}
     records = movie_catalog(inputs)
     if not records:

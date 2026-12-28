@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import urlsplit
 
-from layout import upload as up
+from tools.layout import upload as up
 
 ORIGIN = 'https://example-1250000000.invalid'
 BUCKET = 'example-1250000000'

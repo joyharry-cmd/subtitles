@@ -23,13 +23,13 @@
 ```powershell
 Get-FileHash -Algorithm SHA256 $BundleZip
 Get-FileHash -Algorithm SHA256 (Join-Path $Package 'upload.json')
-python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash"
+python -m tools.layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash"
 ```
 
 本机受信任的 Python 供应器文件必须在仓库及包目录外，使用绝对路径。实现无参数 get_client()，返回本机已有授权的 qcloud_cos.CosS3Client，使用原桶所在区域、HTTPS 和官方端点。不得打印密钥、签名或 SDK 调试日志。供应器是本机可执行代码，必须由操作者自行信任，不能取自上传包。仅当已有授权支持读取桶版本状态、服务端禁止覆盖、指定前缀的 PutObject 和匿名公开读取时执行。默认不设置对象 ACL，任何模式均不修改桶配置、桶权限或已有对象。版本状态未知、已开启或暂停时停止。
 
 ```powershell
-python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute
+python -m tools.layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute
 ```
 
 默认执行流程如下。
@@ -44,7 +44,7 @@ python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256
 只有在操作者已逐字节审核清单、拥有发布授权、明确同意将本次清单内的新版本对象对所有人开放读取时，才可同时使用以下两个开关。每次执行均需本次授权。保持原始 upload.json 格式和对象顺序，使用独立核对过的 SHA-256。仅希望发布一种模式时先按模式单独装配并重新审核对应清单。不得用双模式清单授权单个文件。
 
 ```powershell
-python -m layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute --allow-public-read-copy
+python -m tools.layout.upload --package "$Package" --origin "$env:COS_ORIGIN" --sha256 "$ReviewedHash" --provider "$TrustedProvider" --confirm-rights-review --execute --allow-public-read-copy
 ```
 
 * 单独添加 --allow-public-read-copy 仍为离线预演。仅 --execute 保持默认行为，匿名目标 403 即停，PUT 不指定 ACL。没有自动切换。

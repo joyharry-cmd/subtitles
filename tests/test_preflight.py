@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from layout import package as pkg, preflight as pre, publish as pub, upload
+from tools.layout import package as pkg, preflight as pre, publish as pub, upload
 
 EVIDENCE_CASES = (' TBD ', 'n/a', 'ToDo', 'UNKNOWN', 'NONE', '无', '未审核', '待核实',
                   '---', '许可由发布者自行核实及补充', 'pending', 'placeholder', '  ', None, 'Synthetic proof')
@@ -116,3 +116,31 @@ class Review(unittest.TestCase):
                 with self.assertRaises(pre.ReviewRequired):
                     list(pub.generate('replacement', commit, 'https://example.invalid'))
             build.assert_called_once()
+
+    def test_moved_replacement_config_and_immutable_pin(self):
+        slug = '2026-example'
+        folder = 'movies/iTunes-Movie-2026-Example'
+        old_path = folder+'/example_zh.js'
+        new_path = 'replacement/'+old_path
+        old_cfg = folder+'/config.json'
+        new_cfg = 'replacement/'+old_cfg
+        pin = 'd'*40
+        blob = 'f'*40
+        module = 'shadowrocket/subtitles.module'
+        raw = ('[Script]\nx.response = type=http-response,body,script-path='
+               +pkg.RAW+pin+'/'+old_path+'\n').encode()
+        cfg = b'{"resource":"P1_A2","publish_authorized":true,"rights_evidence":"synthetic"}'
+        files = {module: raw, new_cfg: cfg, new_path: blob}
+        tree = Mock(commit='c'*40, files=files, read=files.__getitem__)
+        self.assertEqual(pre.inventory('replacement', tree, module), {slug: new_cfg})
+        self.assertEqual(pub.config_path(tree, 'replacement/'+folder, slug), new_cfg)
+        with patch.object(pub, 'git', return_value=f'100644 blob {blob}\t{old_path}\n'.encode()):
+            self.assertEqual(pub.local_script_path(tree, pin, old_path, False), new_path)
+            with self.assertRaises(ValueError):
+                pub.local_script_path(tree, pin, old_path, True)
+            files[new_path] = 'e'*40
+            with self.assertRaises(ValueError):
+                pub.local_script_path(tree, pin, old_path, False)
+        files[old_cfg] = cfg
+        with self.assertRaisesRegex(ValueError, 'ambiguous resource'):
+            pre.inventory('replacement', tree, module)

@@ -11,7 +11,7 @@ from .package import require
 SHA = r'[0-9a-f]{40}'
 SLUG = r'[0-9]{4}-[a-z0-9]+(?:-[a-z0-9]+)*'
 BATCH = r'independent/[a-z0-9]+(?:-[a-z0-9]+)*'
-MOVIE = r'movies/iTunes-Movie-[0-9]{4}-[a-zA-Z0-9.-]+'
+MOVIE = r'(?:replacement/)?movies/iTunes-Movie-[0-9]{4}-[a-zA-Z0-9.-]+'
 DEFAULTS = {m: pkg.load(f'releases/{m}.json') for m in pkg.MODES}
 
 
@@ -73,14 +73,36 @@ def table(data, name='table'):
     return json.loads(matches[0], object_pairs_hook=unique)
 
 
+def folder_slug(folder):
+    require(re.fullmatch(MOVIE, folder), 'invalid movie folder')
+    return folder.rsplit('/', 1)[-1][13:].lower().replace('.', '')
+
+
 def config_path(tree, folder, slug, extra=None):
     options = [p for p in tree.files if re.fullmatch(MOVIE + '/config.json', p)
-               and p.split('/')[1][13:].lower().replace('.', '') == slug]
+               and folder_slug(p.rsplit('/', 1)[0]) == slug]
     if extra and extra in tree.files:
         options.append(extra)
-    require(len(options) == 1 and (not folder or options[0] == folder+'/config.json'),
-            'ambiguous resource ' + slug)
+    require(len(options) == 1, 'ambiguous resource ' + slug)
+    if folder:
+        # Permit the exact legacy folder to move below replacement/, not arbitrary aliases.
+        allowed = {folder+'/config.json'}
+        if folder.startswith('movies/'):
+            allowed.add('replacement/'+folder+'/config.json')
+        require(options[0] in allowed, 'ambiguous resource ' + slug)
     return options[0]
+
+
+def local_script_path(tree, pin, path, independent):
+    """Resolve the historical path without changing the script URL or blob identity."""
+    local = path
+    if (not independent and path.startswith('movies/') and path not in tree.files
+            and re.fullmatch(MOVIE + r'/(?:[a-z0-9.-]+_zh|subtitle)\.js', path)):
+        local = 'replacement/'+path
+    sha = tree.files.get(local)
+    require(sha and git('ls-tree', pin, '--', path) ==
+            ('100644 blob '+sha+'\t'+path+'\n').encode(), 'script differs from module tree')
+    return local
 
 
 def identity(tree, folder, slug, extra=None):
@@ -122,9 +144,8 @@ def _assemble(mode, commit, origin, module_path=None):
         if pin not in pins:
             git('merge-base', '--is-ancestor', pin, commit)
             pins.add(pin)
-        require(tree.files.get(path) and git('ls-tree', pin, '--', path) ==
-                git('ls-tree', commit, '--', path), 'script differs from module tree')
-        data = tree.read(path)
+        local = local_script_path(tree, pin, path, independent)
+        data = tree.read(local)
         slug = None
         if independent:
             require(len(pins) == 1 and path.startswith(batch+'/dist/'), 'mixed batch')
@@ -149,7 +170,7 @@ def _assemble(mode, commit, origin, module_path=None):
                     and body.startswith('type=http-response,') and name.endswith('.response'),
                     'wrong replacement rule')
             folder = path.rsplit('/', 1)[0]
-            slug = folder.split('/')[1][13:].lower().replace('.', '')
+            slug = folder_slug(folder)
             require(re.fullmatch(SLUG, slug), 'invalid slug')
             resource = identity(tree, folder, slug)
             require(re.findall(r'P[0-9]+_A[0-9]+', body) == [resource]
@@ -200,4 +221,4 @@ if __name__ == '__main__':
     try:
         main()
     except ReviewRequired as exc:
-        raise SystemExit(str(exc) + '. Run python -m layout.preflight for a metadata report.') from None
+        raise SystemExit(str(exc) + '. Run python -m tools.layout.preflight for a metadata report.') from None

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from layout import package as pkg, preflight, publish, upload
+from tools.layout import package as pkg, preflight, publish, upload
 from test_preflight import EVIDENCE_CASES
 
 FACTORY = '656914b8e1edfc005fb804dc04677732384afa06'

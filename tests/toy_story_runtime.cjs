@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),crypto=require('crypto'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const expected=JSON.parse(fs.readFileSync(path.join(root,'movies/iTunes-Movie-2026-Toy-Story-5/segments.sha256.json'),'utf8'));
-const code=fs.readFileSync(path.join(root,'movies/iTunes-Movie-2026-Toy-Story-5/toy-story-5_zh.js'),'utf8');
+const expected=JSON.parse(fs.readFileSync(path.join(root,'replacement/movies/iTunes-Movie-2026-Toy-Story-5/segments.sha256.json'),'utf8'));
+const code=fs.readFileSync(path.join(root,'replacement/movies/iTunes-Movie-2026-Toy-Story-5/toy-story-5_zh.js'),'utf8');
 const moduleText=fs.readFileSync(path.join(root,'shadowrocket/subtitles.module'),'utf8');
 const baseline=fs.readFileSync(path.join(__dirname,'fixtures/pre-toy.module.txt'),'utf8');
 let count=0;function test(name,fn){fn();count++;}
@@ -16,9 +16,9 @@ for(const [name,body,status] of [['html','<html>error</html>',200],['missing map
 test('corrupt embedded payload',()=>{const bad=code.replace('var segments = [','var segments = [null,');let out;vm.runInNewContext(bad,{$request:{url:url(0)},$response:{body:good,status:200},$done:x=>out=x});assert.deepEqual(out,{});});
 // Keep the original film identities protected, while allowing intentional rule updates
 // and additional films through their canonical configurations.
-const active=fs.readdirSync(path.join(root,'movies'),{withFileTypes:true})
-  .filter(d=>d.isDirectory() && fs.existsSync(path.join(root,'movies',d.name,'config.json')))
-  .map(d=>[d.name,JSON.parse(fs.readFileSync(path.join(root,'movies',d.name,'config.json'),'utf8'))])
+const active=fs.readdirSync(path.join(root,'replacement','movies'),{withFileTypes:true})
+  .filter(d=>d.isDirectory() && fs.existsSync(path.join(root,'replacement','movies',d.name,'config.json')))
+  .map(d=>[d.name,JSON.parse(fs.readFileSync(path.join(root,'replacement','movies',d.name,'config.json'),'utf8'))])
   .filter(([,c])=>c.enabled!==false);
 function ruleName(rule){return rule.split(' = ',1)[0];}
 function verifyModule(rows,actualRules,actualMitm){
@@ -34,9 +34,9 @@ function verifyModule(rows,actualRules,actualMitm){
       const rule=byName.get(cfg.id);
       const match=rule.match(/,pattern=(.+),requires-body=1,max-size=2097152,timeout=30,script-path=(\S+)$/);
       assert(match,folder+' generated rule fields');
-      assert.equal(match[2],'https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/movies/'+folder+'/subtitle.js');
+      assert.equal(match[2],'https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/replacement/movies/'+folder+'/subtitle.js');
       const includes=new RegExp(match[1]);
-      const names=fs.readFileSync(path.join(root,'movies',folder,cfg.playlist),'utf8').split(/\r?\n/)
+      const names=fs.readFileSync(path.join(root,'replacement','movies',folder,cfg.playlist),'utf8').split(/\r?\n/)
         .map(s=>s.trim()).filter(s=>s && !s.startsWith('#') && s!=='empty.webvtt');
       assert(names.length,folder+' has no subtitle segments');
       for(const host of cfg.hosts){

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 RAW = 'https://raw.githubusercontent.com/joyharry-cmd/subtitles/'
 REF = re.compile(rb'script-path=([^,\s]+)')
 MODES = ('replacement', 'independent')
