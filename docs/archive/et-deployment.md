@@ -1,8 +1,12 @@
+# E.T. 早期部署记录（已停用）
+
+旧单片模块已移除。当前订阅见 [主目录](../../README.md)。以下仅保留历史记录。
+
 文件已上传到私有仓库：https://github.com/joyharry-cmd/subtitles
 远程认证读取 JS 与本地逐字节一致，96 段和时间轴逻辑未改变。
 
 模块候选 URL（需要认证，尚不能匿名直接导入）：
-https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/et_itunes_zh.module
+`et_itunes_zh.module`（已移除）
 脚本固定引用提交 df4cbb04a174629a035471511dca0dc18ceeea1d。
 
 匿名网页读取未成功；认证连接器读取成功。没有生成临时下载令牌或将 PAT 放入 URL。私有 Raw 需要认证，Safari 登录态不等于 Shadowrocket 认证，不能承诺这是永久可直接导入的地址。
