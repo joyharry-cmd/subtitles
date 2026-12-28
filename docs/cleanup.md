@@ -29,13 +29,13 @@ movies/itunes_zh_tracks_v1.js
 shadowrocket/subtitles-coco-track.module
 shadowrocket/subtitles-independent-movies-v1.module
 shadowrocket/subtitles-independent-movies.module
-shadowrocket/subtitles-independent.module
+shadowrocket/subtitles-independent.module （旧试验版本；同名路径现用于 62 配置版本）
 shadowrocket/subtitles-unified.module
 ~~~
 
 ## 两个实验批次的保留位置
 
 - independent/v2/dist/independent-unified.module
-- independent/single-62/dist/independent-unified.module
+- shadowrocket/subtitles-independent.module（main 模块入口；固定提交的原始路径保留）
 
-逐片输入与原验证工具留在原分支，不作为废弃文件删除。按维护者后续要求，single-62 的既有 65 个公开成品对象原样归档到 main 相同路径；v2 实验批次未引入。归档不改变授权审核和固定引用，不开启新的正式分发。旧正式订阅不切换。若需回退本次合并，在新分支对合并提交执行 git revert -m 1，复核工作树与镜像条件后普通合入，禁止强推。回退时保留镜像跳过保护，避免触发同步。
+逐片输入与原验证工具留在原分支，不作为废弃文件删除。按维护者后续要求，single-62 的既有 64 个脚本原样归档到 main 原目录，1 个模块入口移至 shadowrocket/subtitles-independent.module；v2 实验批次未引入。归档不改变授权审核和固定引用，不开启新的正式分发。旧正式订阅不切换。若需回退本次合并，在新分支对合并提交执行 git revert -m 1，复核工作树与镜像条件后普通合入，禁止强推。回退时保留镜像跳过保护，避免触发同步。

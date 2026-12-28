@@ -3,7 +3,7 @@
 ## 两种模式
 
 - [replacement · 原轨替换](replacement/README.md) 是当前正式订阅。保留原地址和逐片固定脚本。
-- [independent · 新增简中轨](independent/README.md) 提供保留 CC 的公共实现与离线预览。62 片实验批次尚未通过发布审核，未纳入主分支。
+- [independent · 新增简中轨](independent/README.md) 提供保留 CC 的公共实现与离线预览。62 个资源的已有实验成品已归档到主分支，模块入口为 [subtitles-independent.module](shadowrocket/subtitles-independent.module)；仍待逐片发布审核及真机验收。
 - [发布预检与目录规范](layout/README.md) · [合并范围与旧模块清单](docs/cleanup.md)
 
 ## 原轨替换
