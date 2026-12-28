@@ -1,0 +1,324 @@
+{
+  "version": "807ad773b2dd4561adb071ed105a7cf8a04afb42",
+  "module": "shadowrocket/subtitles.module",
+  "old": "release/subtitles.module",
+  "sha256": "851a0f79be873735e2a21e5fbe0274a34b1c892927b617556a67d63d92b64bcc",
+  "scripts": {
+    "movies/2026-the-odyssey/caption.js": {
+      "source": "51d3d70b0b7feb02bd6b9bc71ac551287d8a44bd:movies/iTunes-Movie-2026-The-Odyssey/the-odyssey_zh.js",
+      "old": "release/movies/iTunes-Movie-2026-The-Odyssey/the-odyssey_zh.js",
+      "sha256": "81f125d12093afd7565daa8b03e775eb909d89835699efbdc369690211c1e581"
+    },
+    "movies/2010-iron-man-2/caption.js": {
+      "source": "19bbf3710ebdd882a549df68cd39502658014f3a:movies/iTunes-Movie-2010-Iron-Man-2/iron-man-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2010-Iron-Man-2/iron-man-2_zh.js",
+      "sha256": "d0548e9363d6d0596174709f20ffa078e6995cdfe9882eba5302d9226f6ed6df"
+    },
+    "movies/2017-pirates-of-the-caribbean-dead-men-tell-no-tales/caption.js": {
+      "source": "a9c4d6737d3e41853e2786ed6bb0ca1d53d50cc8:movies/iTunes-Movie-2017-Pirates-of-the-Caribbean-Dead-Men-Tell-No-Tales/pirates-of-the-caribbean-dead-men-tell-no-tales_zh.js",
+      "old": "release/movies/iTunes-Movie-2017-Pirates-of-the-Caribbean-Dead-Men-Tell-No-Tales/pirates-of-the-caribbean-dead-men-tell-no-tales-95c86bc781f9_zh.js",
+      "sha256": "95c86bc781f9918c28350f564e3630dabbfb49106e807313182148d3acd99909"
+    },
+    "movies/2011-pirates-of-the-caribbean-on-stranger-tides/caption.js": {
+      "source": "d55b7025205be7ef12bda50d8202a0f54c83dab2:movies/iTunes-Movie-2011-Pirates-of-the-Caribbean-On-Stranger-Tides/pirates-of-the-caribbean-on-stranger-tides_zh.js",
+      "old": "release/movies/iTunes-Movie-2011-Pirates-of-the-Caribbean-On-Stranger-Tides/pirates-of-the-caribbean-on-stranger-tides-67c0271b3b4b_zh.js",
+      "sha256": "67c0271b3b4b41ea581e922b26e13eedb7eba017d652ee47a62401c7742ed105"
+    },
+    "movies/1999-fight-club/caption.js": {
+      "source": "8c96af2d145fca84a1e619c3ca101593b808896b:movies/iTunes-Movie-1999-Fight-Club/fight-club_zh.js",
+      "old": "release/movies/iTunes-Movie-1999-Fight-Club/fight-club-2c125e844fb8_zh.js",
+      "sha256": "2c125e844fb87a2c2ded3bc2d159af70aa988a632714a5f103e59f83cd282abe"
+    },
+    "movies/2025-ballerina/caption.js": {
+      "source": "fde1f62d80801c17648bdcfec47e06d691933b0b:movies/iTunes-Movie-2025-Ballerina/ballerina_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-Ballerina/ballerina_zh.js",
+      "sha256": "6bdd3a0bd4e4ef2b9cea3a96b32c652cfff82a55006def54b979bd308b10797b"
+    },
+    "movies/2017-john-wick-chapter-2/caption.js": {
+      "source": "6376043e63bd32a638000c447867777b6cd550e3:movies/iTunes-Movie-2017-John-Wick-Chapter-2/john-wick-chapter-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2017-John-Wick-Chapter-2/john-wick-chapter-2-9cd28a90c24c_zh.js",
+      "sha256": "9cd28a90c24c6a2952895d68e622f70b5e11c73bf2db3f152792d6216f6eb94a"
+    },
+    "movies/1996-mission-impossible/caption.js": {
+      "source": "949ce92c12ce1416ea11db4dad6ab01b7af5d11e:movies/iTunes-Movie-1996-Mission-Impossible/mission-impossible_zh.js",
+      "old": "release/movies/iTunes-Movie-1996-Mission-Impossible/mission-impossible-60bddd2ffd49_zh.js",
+      "sha256": "60bddd2ffd492440dd35d1d7c75e93c32bd72cef75f6514903388c706c9f168c"
+    },
+    "movies/2020-mulan/caption.js": {
+      "source": "a15dd3473ddf6a8b23d4167270fe0dc3c8f66be3:movies/iTunes-Movie-2020-Mulan/mulan_zh.js",
+      "old": "release/movies/iTunes-Movie-2020-Mulan/mulan_zh.js",
+      "sha256": "f4b798a4217acf8ac3a3f46adee267ed17a32bffd0b470db6e951e30c29d3eff"
+    },
+    "movies/2023-john-wick-chapter-4/caption.js": {
+      "source": "1ccf0e152731cf4216a6e949817e77744243f79d:movies/iTunes-Movie-2023-John-Wick-Chapter-4/john-wick-chapter-4_zh.js",
+      "old": "release/movies/iTunes-Movie-2023-John-Wick-Chapter-4/john-wick-chapter-4_zh.js",
+      "sha256": "be46b8738a4931e8122095b91e51a883f19df810fcbc11fb794dd11798f8dbf7"
+    },
+    "movies/2014-john-wick/caption.js": {
+      "source": "7ab70e71b6557884b715ba5f08b3bf58520d383e:movies/iTunes-Movie-2014-John-Wick/john-wick_zh.js",
+      "old": "release/movies/iTunes-Movie-2014-John-Wick/john-wick-cf7510da95a2_zh.js",
+      "sha256": "cf7510da95a26c709783f7526fe293f0eed48e01fb04bfc2e2d1f22186522881"
+    },
+    "movies/1991-beauty-and-the-beast/caption.js": {
+      "source": "f37819b29c265aa26949b7b71d102832c966251a:movies/iTunes-Movie-1991-Beauty-and-the-Beast/beauty-and-the-beast_zh.js",
+      "old": "release/movies/iTunes-Movie-1991-Beauty-and-the-Beast/beauty-and-the-beast_zh.js",
+      "sha256": "b901c272d78b61d8aa5693e0632e3c14df668a49ce506e4fd1d3ee75f96a94e9"
+    },
+    "movies/2015-the-martian/caption.js": {
+      "source": "a947da6ca49de76128eec6cb29b88221a08503ff:movies/iTunes-Movie-2015-The-Martian/the-martian_zh.js",
+      "old": "release/movies/iTunes-Movie-2015-The-Martian/the-martian-861907018c7c_zh.js",
+      "sha256": "861907018c7cf79afa280b2d0d078e3553287e67eba40968402c885d5b518e93"
+    },
+    "movies/1994-true-lies/caption.js": {
+      "source": "46e26fa42361c5f80c5bbd8f477ca35a6f676e57:movies/iTunes-Movie-1994-True-Lies/true-lies_zh.js",
+      "old": "release/movies/iTunes-Movie-1994-True-Lies/true-lies-126943934efb_zh.js",
+      "sha256": "126943934efb84b2cee770b671b068ac702e23fa52537fc820951e9a852324e2"
+    },
+    "movies/2025-predator-badlands/caption.js": {
+      "source": "736a277a39e9c2eab2215d62b114b0be8e028c5f:movies/iTunes-Movie-2025-Predator-Badlands/predator-badlands_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-Predator-Badlands/predator-badlands_zh.js",
+      "sha256": "c886c09179ddce5f045ca5ff9aede1e52d578c8eb1bd980fcfade5424a32a02c"
+    },
+    "movies/2017-paddington-2/caption.js": {
+      "source": "8d88536fd318fbedb8cbf73962e72aca05be03c6:movies/iTunes-Movie-2017-Paddington-2/paddington-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2017-Paddington-2/paddington-2_zh.js",
+      "sha256": "667640d59b56bd0db255c8c2fcc255f8733e5626272be4e2f67e74f83ace3b3b"
+    },
+    "movies/2025-zootopia-2/caption.js": {
+      "source": "1d72f14b4593fd552e0f4b41556439a9cb5f15e5:movies/iTunes-Movie-2025-Zootopia-2/zootopia-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-Zootopia-2/zootopia-2-84bdb3f60eff_zh.js",
+      "sha256": "84bdb3f60eff634c47b440e31fbe825495338bb74d673f6b72bf8ed2e519af76"
+    },
+    "movies/2016-zootopia/caption.js": {
+      "source": "12ab0eca339de587d82e1d9f6f3175c776c4bbc3:movies/iTunes-Movie-2016-Zootopia/zootopia_zh.js",
+      "old": "release/movies/iTunes-Movie-2016-Zootopia/zootopia-30fe43e2981e_zh.js",
+      "sha256": "30fe43e2981e863d7ac8a237dab37218b38a212a0f52be2f75c50eef047f4aee"
+    },
+    "movies/2009-the-princess-and-the-frog/caption.js": {
+      "source": "909f4ecb2c8ec3e5c5a428e1fe12d189f7548352:movies/iTunes-Movie-2009-The-Princess-and-the-Frog/the-princess-and-the-frog_zh.js",
+      "old": "release/movies/iTunes-Movie-2009-The-Princess-and-the-Frog/the-princess-and-the-frog_zh.js",
+      "sha256": "de8f8504a6101827c13168f72e86fa82e4a9108cc686909329b283b2cff32b4f"
+    },
+    "movies/2007-ratatouille/caption.js": {
+      "source": "a45cc98712cc085d899dcc925b26ec107e912812:movies/iTunes-Movie-2007-Ratatouille/ratatouille_zh.js",
+      "old": "release/movies/iTunes-Movie-2007-Ratatouille/ratatouille_zh.js",
+      "sha256": "40a2ac8ef3b951cd1d4965dee95a40907446eb4b4a0187ed1863df3c9da901c5"
+    },
+    "movies/2020-soul/caption.js": {
+      "source": "82fed273d50aab15c6719140ec191acf4c9c523f:movies/iTunes-Movie-2020-Soul/soul_zh.js",
+      "old": "release/movies/iTunes-Movie-2020-Soul/soul-ca9b5c3a4bc6_zh.js",
+      "sha256": "ca9b5c3a4bc6245851fe97c9ff3f3fce9450d3d461de7235f4f3a8884a9ac85d"
+    },
+    "movies/2016-moana/caption.js": {
+      "source": "783170952173deebee28504cee6150e00706a2b3:movies/iTunes-Movie-2016-Moana/moana_zh.js",
+      "old": "release/movies/iTunes-Movie-2016-Moana/moana_zh.js",
+      "sha256": "355a32b110dd55405149eca634871879ab7a86dcdf232947f8ef0ee43e191a1b"
+    },
+    "movies/2021-raya-and-the-last-dragon/caption.js": {
+      "source": "20a1562ccc442b57ed6307774669ff5929cb8ced:movies/iTunes-Movie-2021-Raya-and-the-Last-Dragon/raya-and-the-last-dragon_zh.js",
+      "old": "release/movies/iTunes-Movie-2021-Raya-and-the-Last-Dragon/raya-and-the-last-dragon_zh.js",
+      "sha256": "20e7066c685e21dec0084b9f789aeb8c6f4d0140d97f3bb0dae07eefdd560bac"
+    },
+    "movies/2020-onward/caption.js": {
+      "source": "d10f552ee4e1814e6463d16ebd7d64a1eaca250e:movies/iTunes-Movie-2020-Onward/onward_zh.js",
+      "old": "release/movies/iTunes-Movie-2020-Onward/onward_zh.js",
+      "sha256": "c9341724e1e03109c0d3aef4187971e5e303417a89fbe2acbb14ac3122f091c6"
+    },
+    "movies/2001-monsters-inc/caption.js": {
+      "source": "af5a142042fe4fb635998d444eb408829ad2eea7:movies/iTunes-Movie-2001-Monsters-Inc/monsters-inc_zh.js",
+      "old": "release/movies/iTunes-Movie-2001-Monsters-Inc/monsters-inc-44500c49f3a4_zh.js",
+      "sha256": "44500c49f3a45801a7b0a30069c4448d24ac5f221cd515758c47dcf060749a98"
+    },
+    "movies/2013-monsters-university/caption.js": {
+      "source": "73383d548418d4dc72e6c9184ab1a573e6d51bf8:movies/iTunes-Movie-2013-Monsters-University/monsters-university_zh.js",
+      "old": "release/movies/iTunes-Movie-2013-Monsters-University/monsters-university-36158e4495be_zh.js",
+      "sha256": "36158e4495beab0f500980fc5399c24bd8523719820885b0122d3c7c8d70d7d2"
+    },
+    "movies/2015-inside-out/caption.js": {
+      "source": "f385d98d9e95fa067f7e42225e0680c14a08022d:movies/iTunes-Movie-2015-Inside-Out/inside-out_zh.js",
+      "old": "release/movies/iTunes-Movie-2015-Inside-Out/inside-out-d98b309e7786_zh.js",
+      "sha256": "d98b309e778613aa29d2232dc9cf5d18de3ffe65a47565d9f7c19efef98d0aa6"
+    },
+    "movies/2019-toy-story-4/caption.js": {
+      "source": "f1d4c6a842c9b3b8136d459c79dfa1a5c07e1d4f:movies/iTunes-Movie-2019-Toy-Story-4/toy-story-4_zh.js",
+      "old": "release/movies/iTunes-Movie-2019-Toy-Story-4/toy-story-4-139c541e18e4_zh.js",
+      "sha256": "139c541e18e41b76d1dfff2cf9ee6fed098b0e6f193e895cd68a2271b3ea9546"
+    },
+    "movies/2026-hoppers/caption.js": {
+      "source": "8cff46b5ea90b2bc860041f5312253b4e2facd4c:movies/iTunes-Movie-2026-Hoppers/hoppers_zh.js",
+      "old": "release/movies/iTunes-Movie-2026-Hoppers/hoppers-b1aadd6ff2e0_zh.js",
+      "sha256": "b1aadd6ff2e053102ec3f0b893867b63f4be357d88001460a7f4192f43588870"
+    },
+    "movies/2003-holes/caption.js": {
+      "source": "e943a82dd8b57910c6747e631d2998cebe8eb46f:movies/iTunes-Movie-2003-Holes/holes_zh.js",
+      "old": "release/movies/iTunes-Movie-2003-Holes/holes_zh.js",
+      "sha256": "19161b1201d83559ffafb54c98992fd6872aee8d22b546cb87f9e3f4fcfec82f"
+    },
+    "movies/2009-avatar/caption.js": {
+      "source": "cc11c97f357f80902b28af9e498a12d75f36baf9:movies/iTunes-Movie-2009-Avatar/avatar_zh.js",
+      "old": "release/movies/iTunes-Movie-2009-Avatar/avatar-247804d73c48_zh.js",
+      "sha256": "247804d73c4883267f68bba82c2cf4bf32ea2d5da93ed94e9767035397d9d43e"
+    },
+    "movies/2024-the-wild-robot/caption.js": {
+      "source": "d54ec5cc7124f2fcf74e48b83e13ae083607a73c:movies/iTunes-Movie-2024-The-Wild-Robot/the-wild-robot_zh.js",
+      "old": "release/movies/iTunes-Movie-2024-The-Wild-Robot/the-wild-robot_zh.js",
+      "sha256": "57c48977abad95bc1e0634df32c6eb69c77506b050cf7a9cd31b077aba4e6b8c"
+    },
+    "movies/2025-how-to-train-your-dragon/caption.js": {
+      "source": "544323b5af9371777396506626ffb229cbd34301:movies/iTunes-Movie-2025-How-to-Train-Your-Dragon/how-to-train-your-dragon_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-How-to-Train-Your-Dragon/how-to-train-your-dragon_zh.js",
+      "sha256": "fe1f76c7f22d335aa0f3340540e2529dedc20e716c4fe7f54094c2bc6df0fcd1"
+    },
+    "movies/2025-the-bad-guys-2/caption.js": {
+      "source": "63f7d549902855af398c48fca8ee5158b4aa8d81:movies/iTunes-Movie-2025-The-Bad-Guys-2/the-bad-guys-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-The-Bad-Guys-2/the-bad-guys-2_zh.js",
+      "sha256": "0c39f2614faf8a62366762cd9dd0c9459ab27af73fd7beb07463c325bf399d76"
+    },
+    "movies/2022-minions-the-rise-of-gru/caption.js": {
+      "source": "b12eb097fa9f2aa6bd9a3e8ee37c9cdc4fd67d73:movies/iTunes-Movie-2022-Minions-The-Rise-of-Gru/minions-the-rise-of-gru_zh.js",
+      "old": "release/movies/iTunes-Movie-2022-Minions-The-Rise-of-Gru/minions-the-rise-of-gru_zh.js",
+      "sha256": "99d6ebd8fe2da844c5492d9020e80db281fbbe7b0939a05304de6c0eec5e9787"
+    },
+    "movies/2015-minions/caption.js": {
+      "source": "17982fc8505a801e07d44329dbb7068a4fdcfca5:movies/iTunes-Movie-2015-Minions/minions_zh.js",
+      "old": "release/movies/iTunes-Movie-2015-Minions/minions_zh.js",
+      "sha256": "cad1b974de98c982fd0ae070bdf658601e04b8a16a35487a2e8288df4b44490b"
+    },
+    "movies/2024-despicable-me-4/caption.js": {
+      "source": "e4177650ad85e5429c618dc17e4ac33ddcafea80:movies/iTunes-Movie-2024-Despicable-Me-4/despicable-me-4_zh.js",
+      "old": "release/movies/iTunes-Movie-2024-Despicable-Me-4/despicable-me-4_zh.js",
+      "sha256": "ed5ba5f5c780689b0c261890c3379ca48ca36a82c11c68608fa41c0c905cde6f"
+    },
+    "movies/2017-despicable-me-3/caption.js": {
+      "source": "14886c9b19ceaba6c069080362431519256720fc:movies/iTunes-Movie-2017-Despicable-Me-3/despicable-me-3_zh.js",
+      "old": "release/movies/iTunes-Movie-2017-Despicable-Me-3/despicable-me-3_zh.js",
+      "sha256": "289ce8d917a6619156e35fcdc859472d61b333099893aea4800e62d6fdcd4fc6"
+    },
+    "movies/2013-despicable-me-2/caption.js": {
+      "source": "f53f77aca9cc361e2b4c434845e15c963bcf8601:movies/iTunes-Movie-2013-Despicable-Me-2/despicable-me-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2013-Despicable-Me-2/despicable-me-2-49759587010b_zh.js",
+      "sha256": "49759587010bc4221f83887a4b30ebe5abffa4afba54df1a812ae545479a33ff"
+    },
+    "movies/2010-despicable-me/caption.js": {
+      "source": "090bd2bea27ba7b9d086b0db511449bcb6ee5a29:movies/iTunes-Movie-2010-Despicable-Me/despicable-me_zh.js",
+      "old": "release/movies/iTunes-Movie-2010-Despicable-Me/despicable-me_zh.js",
+      "sha256": "21d5c690c21fbe4775d9ef30178dd08fe29863dad55599a3a746bc96bd4a348e"
+    },
+    "movies/2019-the-secret-life-of-pets-2/caption.js": {
+      "source": "afb5b011cae4e3bf300d5433f2ad92ddd8aa31a2:movies/iTunes-Movie-2019-The-Secret-Life-of-Pets-2/the-secret-life-of-pets-2_zh.js",
+      "old": "release/movies/iTunes-Movie-2019-The-Secret-Life-of-Pets-2/the-secret-life-of-pets-2_zh.js",
+      "sha256": "269dc4cdb0cf1a516c8d9bcd1aac703f662d4413bc3bc4bdffd35a5219b94476"
+    },
+    "movies/2016-the-secret-life-of-pets/caption.js": {
+      "source": "8aa4442451b25979bdf30d15df94d4a3b0b0128f:movies/iTunes-Movie-2016-The-Secret-Life-of-Pets/the-secret-life-of-pets_zh.js",
+      "old": "release/movies/iTunes-Movie-2016-The-Secret-Life-of-Pets/the-secret-life-of-pets_zh.js",
+      "sha256": "f0298168ebd38ba4bd8fce252b8331f6db95b1941c9bc92419b3bf029e4e98f6"
+    },
+    "movies/2004-the-princess-diaries-2-royal-engagement/caption.js": {
+      "source": "834fb9c99bcdc14c6c729e2bea4faf34e80bec07:movies/iTunes-Movie-2004-The-Princess-Diaries-2-Royal-Engagement/the-princess-diaries-2-royal-engagement_zh.js",
+      "old": "release/movies/iTunes-Movie-2004-The-Princess-Diaries-2-Royal-Engagement/the-princess-diaries-2-royal-engagement_zh.js",
+      "sha256": "7fbcfa4f775951efaeb2826df10bc15345fd71e39add22c7155c12ffcabf1190"
+    },
+    "movies/2001-the-princess-diaries/caption.js": {
+      "source": "653555a428a619654d01df957d93c7069233b715:movies/iTunes-Movie-2001-The-Princess-Diaries/the-princess-diaries_zh.js",
+      "old": "release/movies/iTunes-Movie-2001-The-Princess-Diaries/the-princess-diaries_zh.js",
+      "sha256": "3da647e5b2b8a7933bd6fe37a98bfe2b69b80532ee5681abdde9c997238cab5f"
+    },
+    "movies/2025-downton-abbey-the-grand-finale/caption.js": {
+      "source": "b5b8f4c03b78b629825a4480c18fad1f35c03763:movies/iTunes-Movie-2025-Downton-Abbey-The-Grand-Finale/downton-abbey-the-grand-finale_zh.js",
+      "old": "release/movies/iTunes-Movie-2025-Downton-Abbey-The-Grand-Finale/downton-abbey-the-grand-finale_zh.js",
+      "sha256": "0a65fe1fcb15736ef4f9ac7db26821e8e82c65803f029d2f14758c07d9698a51"
+    },
+    "movies/2022-downton-abbey-a-new-era/caption.js": {
+      "source": "e01d3592f5839d9c79fd6d6e4b80ad4834fdc353:movies/iTunes-Movie-2022-Downton-Abbey-A-New-Era/downton-abbey-a-new-era_zh.js",
+      "old": "release/movies/iTunes-Movie-2022-Downton-Abbey-A-New-Era/downton-abbey-a-new-era_zh.js",
+      "sha256": "0cf76ab4be2878025e882de609f5fb067c6114865406f6dec64a22c7cd20d1e1"
+    },
+    "movies/2019-downton-abbey/caption.js": {
+      "source": "241b5c0d0a89717fd47542fd5cc748f2dc1560bb:movies/iTunes-Movie-2019-Downton-Abbey/downton-abbey_zh.js",
+      "old": "release/movies/iTunes-Movie-2019-Downton-Abbey/downton-abbey_zh.js",
+      "sha256": "ce1d761d9b7a00186c13206a65f828a44307fa68d497df294bd7e5b0aae918cb"
+    },
+    "movies/2024-gladiator-ii/caption.js": {
+      "source": "dd3f03821bc9dc3ff3b3b8635f88134d2df73069:movies/iTunes-Movie-2024-Gladiator-II/gladiator-ii_zh.js",
+      "old": "release/movies/iTunes-Movie-2024-Gladiator-II/gladiator-ii_zh.js",
+      "sha256": "2313a6dc8a0ef2a049c2b1653f329f5e345742ff48bfd0b9ed919917fb2936c1"
+    },
+    "movies/1993-schindler-s-list/caption.js": {
+      "source": "1cc97dfe3fd45f6a9d8cb58406f5cd86c7f6c7f7:movies/iTunes-Movie-1993-Schindler-s-List/schindler-s-list_zh.js",
+      "old": "release/movies/iTunes-Movie-1993-Schindler-s-List/schindler-s-list_zh.js",
+      "sha256": "0438c84ae30610eb91101a72568e80208dfa4d30cf1bca62210b841534f7961d"
+    },
+    "movies/1996-ghost-in-the-shell/caption.js": {
+      "source": "96464e5ba28e7f09e0c50e8cdbe59411d4d182ab:movies/iTunes-Movie-1996-Ghost-in-the-Shell/ghost-in-the-shell_zh.js",
+      "old": "release/movies/iTunes-Movie-1996-Ghost-in-the-Shell/ghost-in-the-shell-4043853ceed2_zh.js",
+      "sha256": "4043853ceed2fc2d68b23ada71b9e3a98fb25c35310c916fff3921791d3da120"
+    },
+    "movies/1955-lady-and-the-tramp/caption.js": {
+      "source": "b62fcf7c90854fe67c08a02516370dbb0eeb1275:movies/iTunes-Movie-1955-Lady-and-the-Tramp/lady-and-the-tramp_zh.js",
+      "old": "release/movies/iTunes-Movie-1955-Lady-and-the-Tramp/lady-and-the-tramp-283e7f9484e6_zh.js",
+      "sha256": "283e7f9484e6a18f066b6eb980d48f266fb6782f7d87eda2362fc08bb4794e58"
+    },
+    "movies/2016-rogue-one-a-star-wars-story/caption.js": {
+      "source": "076ece2eb1e9ed864d5f28cd0d00cb809f97b10a:movies/iTunes-Movie-2016-Rogue-One-A-Star-Wars-Story/rogue-one-a-star-wars-story_zh.js",
+      "old": "release/movies/iTunes-Movie-2016-Rogue-One-A-Star-Wars-Story/rogue-one-a-star-wars-story_zh.js",
+      "sha256": "f54e0a2d8d8ab5d2715231a2f1506e8e9fba87b0b52dcc91e4682836c64be7ef"
+    },
+    "movies/2001-ai-artificial-intelligence-p1556735116/caption.js": {
+      "source": "890c6ba1bcb5d400002ceccd4d1c5c972230e273:movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence-P1556735116/a.i.-artificial-intelligence-p1556735116_zh.js",
+      "old": "release/movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence-P1556735116/a.i.-artificial-intelligence-p1556735116_zh.js",
+      "sha256": "e85317772cb7850edfcabd5e385a2890b4e8bef967979e00b9b2f565b949c269"
+    },
+    "movies/2016-finding-dory/caption.js": {
+      "source": "7d9b7ad75f8b3cbee2beae0598dafae437cee3fc:movies/iTunes-Movie-2016-Finding-Dory/finding-dory_zh.js",
+      "old": "release/movies/iTunes-Movie-2016-Finding-Dory/finding-dory-ed7bdfd06593_zh.js",
+      "sha256": "ed7bdfd0659337533bf64eae8cba58553da05308e79d22f50b348c084fb72e42"
+    },
+    "movies/2000-gladiator/caption.js": {
+      "source": "790a56feac60f4ee3570f3390050d921a453dcb3:movies/iTunes-Movie-2000-Gladiator/gladiator_zh.js",
+      "old": "release/movies/iTunes-Movie-2000-Gladiator/gladiator_zh.js",
+      "sha256": "ff8d86a23df4aec2a1cfa705ddf50d5fa2e030e59154bdf8eab21c0a3d1d6e10"
+    },
+    "movies/1964-mary-poppins/caption.js": {
+      "source": "da666414f0927f0b1e2d509d188c89fe394cee2c:movies/iTunes-Movie-1964-Mary-Poppins/mary-poppins_zh.js",
+      "old": "release/movies/iTunes-Movie-1964-Mary-Poppins/mary-poppins-7aa8cefebb5d_zh.js",
+      "sha256": "7aa8cefebb5d110589ce8f29590b45038ccc9ef1a99e04c9a90ab9c5c8e7461d"
+    },
+    "movies/2022-the-menu/caption.js": {
+      "source": "d28039bed90439159ada76ab93a217314832cdc4:movies/iTunes-Movie-2022-The-Menu/the-menu_zh.js",
+      "old": "release/movies/iTunes-Movie-2022-The-Menu/the-menu_zh.js",
+      "sha256": "634dcd41fca67addac0eec2300f5bdba3675fad37b3ac14767c18aeb0f56895f"
+    },
+    "movies/1995-braveheart/caption.js": {
+      "source": "d28039bed90439159ada76ab93a217314832cdc4:movies/iTunes-Movie-1995-Braveheart/braveheart_zh.js",
+      "old": "release/movies/iTunes-Movie-1995-Braveheart/braveheart_zh.js",
+      "sha256": "5772abaa366e006e54b40c22bea34ec2d52802ba32d5cd9beb02e5573994fb52"
+    },
+    "movies/2017-coco/caption.js": {
+      "source": "d28039bed90439159ada76ab93a217314832cdc4:movies/iTunes-Movie-2017-Coco/coco_zh.js",
+      "old": "release/movies/iTunes-Movie-2017-Coco/coco_zh.js",
+      "sha256": "01c2d5fd22c1a385d958d4849562b38211da824a7a344940e7a4c8a608a404e8"
+    },
+    "movies/2001-ai-artificial-intelligence/caption.js": {
+      "source": "196ed37e4b9dbebddedfeab6b6a4a03e77e21acc:movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence/a.i.-artificial-intelligence_zh.js",
+      "old": "release/movies/iTunes-Movie-2001-A.I.-Artificial-Intelligence/a.i.-artificial-intelligence_zh.js",
+      "sha256": "9193090aa7f75602a34f94e8be60ff27630421419d4784b57eac151026a55b67"
+    },
+    "movies/1982-et-the-extra-terrestrial/caption.js": {
+      "source": "d28039bed90439159ada76ab93a217314832cdc4:movies/iTunes-Movie-1982-E.T.-the-Extra-Terrestrial/e.t.-the-extra-terrestrial_zh.js",
+      "old": "release/movies/iTunes-Movie-1982-E.T.-the-Extra-Terrestrial/e.t.-the-extra-terrestrial_zh.js",
+      "sha256": "07b77a4ffea96f6f691b778b505764ab2cae6b642840644215d6e5238dc3b56f"
+    },
+    "movies/2014-interstellar/caption.js": {
+      "source": "d28039bed90439159ada76ab93a217314832cdc4:movies/iTunes-Movie-2014-Interstellar/interstellar_zh.js",
+      "old": "release/movies/iTunes-Movie-2014-Interstellar/interstellar_zh.js",
+      "sha256": "830f9316d9e4f72a3e250faf173907a1f26a2eb3a839df3d723d38c0fb06dadd"
+    },
+    "movies/2026-toy-story-5/caption.js": {
+      "source": "41e04f0eba4b3c97da5f46fb964e5eed360ba9c6:movies/iTunes-Movie-2026-Toy-Story-5/toy-story-5_zh.js",
+      "old": "release/movies/iTunes-Movie-2026-Toy-Story-5/toy-story-5-4bdab6eea81b_zh.js",
+      "sha256": "4bdab6eea81b0c2f7712cb278c17b656ee94775d9e0cd529a3f6a7b8ae56debf"
+    }
+  },
+  "relative_sha256": "16217bbf0b8eda3f6495f564d18d6a6509b98f4ae5b3dfdaf65317de7147a648"
+}

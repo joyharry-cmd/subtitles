@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..');
 const expected=JSON.parse(fs.readFileSync(path.join(root,'movies/iTunes-Movie-2026-Toy-Story-5/segments.sha256.json'),'utf8'));
 const code=fs.readFileSync(path.join(root,'movies/iTunes-Movie-2026-Toy-Story-5/toy-story-5_zh.js'),'utf8');
 const moduleText=fs.readFileSync(path.join(root,'shadowrocket/subtitles.module'),'utf8');
-const baseline=fs.readFileSync(path.join(__dirname,'fixtures/pre-toy.module'),'utf8');
+const baseline=fs.readFileSync(path.join(__dirname,'fixtures/pre-toy.module.txt'),'utf8');
 let count=0;function test(name,fn){fn();count++;}
 const good='WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:900000,LOCAL:00:00:00.000\n\n';
 function run(url,body=good,status=200){let out,calls=0;vm.runInNewContext(code,{$request:{url},$response:{body,status,headers:{'Content-Length':'1','Content-Encoding':'gzip','ETag':'x','Last-Modified':'x','Content-MD5':'x','Digest':'x','X-Keep':'yes'}},$done:x=>{out=x;calls++}},{timeout:1000});assert.equal(calls,1);return out;}

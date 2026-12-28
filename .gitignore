@@ -3,3 +3,7 @@ movies/*/input.*
 movies/*/sample*.webvtt
 *.har
 .env
+
+independent/movies/*/input.json
+independent/*/dist/
+independent/preview/

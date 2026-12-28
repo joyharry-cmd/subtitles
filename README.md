@@ -1,5 +1,13 @@
 # 个人影视中文字幕
 
+## 两种模式
+
+- [replacement · 原轨替换](replacement/README.md) 是当前正式订阅。保留原地址和逐片固定脚本。
+- [independent · 新增简中轨](independent/README.md) 提供保留 CC 的公共实现与离线预览。62 片实验批次尚未通过发布审核，未纳入主分支。
+- [发布预检与目录规范](layout/README.md) · [合并范围与旧模块清单](docs/cleanup.md)
+
+## 原轨替换
+
 统一 Shadowrocket 模块（导入一次，新增电影后刷新模块）：
 
 https://raw.githubusercontent.com/joyharry-cmd/subtitles/main/shadowrocket/subtitles.module
