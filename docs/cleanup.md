@@ -47,3 +47,9 @@ shadowrocket/subtitles-unified.module
 - examples/ → docs/examples/。
 - 两个 Shadowrocket 模块路径与内容保持不变。
 - 已安装的字幕工厂旧版仍使用根目录 movies/，需后续适配后才能在新 main 上新增/识别原轨电影；无需改动现有订阅。
+
+## 独立轨成品目录统一
+
+- 主分支移除 independent/single-62/，62 个 Caption 放入 independent/movies/iTunes-Movie-YYYY-Title/title_zh.js，61 个完全沿用原轨资源对应目录与脚本名；Titanic 独立按同规范命名。
+- Master 和 Playlist 迁至 independent/common/，所有 64 份脚本 blob 不变。模块入口和规则不变，仅更新固定脚本路径。
+- 原实验固定提交 4adf1037、bc7c15ae 保留，旧固定链接继续可用。保持实验状态，不切换其他订阅或上传 COS。

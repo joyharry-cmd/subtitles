@@ -3,7 +3,7 @@
 模式为 replacement 或 independent。slug 取四位年份与小写 ASCII 字母数字词，以单连字符连接，历史文件夹去掉 iTunes-Movie- 前缀与句点再小写。公共脚本与逐片脚本分开。每个资源只能对应一个 slug，规则引用同仓库的完整 40 位脚本提交。模块提交另行固定，不能使用浮动分支。
 
 - replacement 使用 shadowrocket/subtitles.module 与 replacement/movies/iTunes-Movie-*/config.json。历史提交仍兼容 movies/；脚本固定旧路径只在迁移后的 blob 完全一致时复用。
-- independent 使用 independent/<batch>/dist/independent-unified.module，脚本为同目录 master.js、playlist.js、<slug>.caption.js。配置取既有电影配置或批次目录中的 <slug>.config.json，两者必须唯一。预览目录不参与发布。
+- independent 使用 independent/<batch>/dist/independent-unified.module，脚本为同目录 master.js、playlist.js、<slug>.caption.js。配置取既有电影配置或批次目录中的 <slug>.config.json，两者必须唯一。预览目录不参与发布。主分支已有实验成品迁至 independent/common 与 independent/movies，入口为 shadowrocket/subtitles-independent.module；仍未审核，不能作为正式发布输入。
 - 版本目录为 release/v1/<mode>/<完整模块提交>/，入口为 <mode>.module，逐片文件为 movies/<slug>/caption.js，独立轨另有 common/master.js 与 common/playlist.js。
 
 在可信完整克隆执行。以下变量由维护者设置，OUT 指向仓库外新目录，MODULE 为上面的仓库相对路径。
